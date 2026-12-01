@@ -1,0 +1,119 @@
+{
+  "version": "2026-11-27｜觀測熱度70%＋缺綠30%",
+  "generated": "2026-12-01",
+  "crs_analysis": "EPSG:3826",
+  "crs_web": "EPSG:4326",
+  "counts": {
+    "grids": 528,
+    "candidates": 79,
+    "districts": 12,
+    "villages": 456,
+    "roads": 44321,
+    "rivers": 438,
+    "stable7": 397,
+    "corridors": 1584,
+    "corridor_road_edges": 3269,
+    "corridor_main_roads": 388
+  },
+  "dates": [
+    "2025-08-15",
+    "2025-08-23",
+    "2025-09-16",
+    "2025-09-24",
+    "2026-07-17",
+    "2026-08-02",
+    "2026-09-27"
+  ],
+  "sources": [
+    {
+      "layer": "第一級網格、道路候選及模型比較",
+      "path": "綠化排序.gpkg",
+      "date": "研究成果 2026-11-27",
+      "note": "主排序為七日觀測熱度70%＋缺綠30%；LightGBM僅作同日同格比較。"
+    },
+    {
+      "layer": "高熱頻率、NDVI及觀測支持",
+      "path": "greening_priority_model_v1.gpkg",
+      "date": "原始研究指標；由11/27重算口徑指定",
+      "note": "以grid_id一對一連接；重算70/30分數核對一致。"
+    },
+    {
+      "layer": "道路",
+      "path": "Taipei_road.gpkg",
+      "date": "課程參考圖資；逐段更新日期見原檔",
+      "note": "僅作定位參考，不代表現況人行空間或可植樹範圍。"
+    },
+    {
+      "layer": "行政區",
+      "path": "TW_town_3824.gpkg",
+      "date": "圖層名稱標示1120825（2023-08-25）",
+      "note": "擷取臺北市12行政區。"
+    },
+    {
+      "layer": "里界",
+      "path": "VILLAGE_NLSC_1140318.shp",
+      "date": "檔名標示1140318（2025-03-18）",
+      "note": "地點所屬里採幾何中心點，跨界時可有多個里名，非全範圍歸屬。"
+    },
+    {
+      "layer": "河川面",
+      "path": "riverpoly.shp",
+      "date": "課程基礎地圖包；資料日期未確認",
+      "note": "擷取臺北市及鄰近750公尺範圍；水域背景不參與重新評分。"
+    },
+    {
+      "layer": "道路路廊與連通關係",
+      "path": "Taipei_road.gpkg",
+      "date": "課程道路圖資＋2026-11-27研究網格；2026-12-01彙整",
+      "note": "依ROADID、FNODE、TNODE及完整道路幾何建立；選取ROADTYPE為RD/AL、ROADSTRUCT為1的路段，不作步行通行或施工可行性保證。"
+    },
+    {
+      "layer": "人行道片段、總寬及淨寬",
+      "path": "https://data.gov.tw/dataset/134905",
+      "date": "資源更新2026-01-14；下載2026-12-01；逐筆調查日未提供",
+      "note": "同路名＋逐道路中心線半寬加5公尺搜尋範圍，比較3/5/8公尺敏感度。屬空間初配，不是路段實測或法定人行道認定。未匹配不代表不存在。"
+    },
+    {
+      "layer": "標線型人行道資料品質檢查",
+      "path": "https://data.gov.tw/dataset/145867",
+      "date": "資源更新2026-10-30；下載2026-12-01",
+      "note": "交工處標線檔43016個圖元含多種代碼；缺少可確認分類、狀態及寬度單位的說明，不據此自動判定標線型人行道有無。"
+    },
+    {
+      "layer": "人行空間設計規定與植栽指引",
+      "path": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070156",
+      "date": "2026-12-01查核",
+      "note": "第16、19、20、21條及臺北市人本交通植栽指引；不由單一淨寬值作違規判定。"
+    },
+    {
+      "layer": "道路欄位規格參考",
+      "path": "https://ws.moi.gov.tw/Download.ashx?icon=..pdf&n=UlVMRV9FTUFQX0xBWUVSXzExMS5wZGY%3D&u=LzAwMS9VcGxvYWQvNDA3L3JlbGZpbGUvMTEzOTYvMjY0MDU3LzRhN2MxY2NhLWViMTAtNGRjNC05NDlkLTA1MGYwMzlmODJiNS5wZGY%3D",
+      "date": "規格文件2022-01-05；本機圖資版次未核實",
+      "note": "WIDTH、DIR作暫用參考；ROADSTRUCT所用碼表未核實，不解碼。"
+    }
+  ],
+  "grid_cutoff": 80.22502381392734,
+  "centroid_note": "里名及鄰近路名為幾何中心點的定位參考，不代表候選全範圍歸屬或與道路完全重疊。",
+  "candidate_note": "道路候選為新版候選樹冠投影，不是已核可施工範圍；候選可能互相重疊，79組不等於79段獨立道路。",
+  "corridor_method": "2026-12-01：完整保留與第一級網格有正長度交集的道路原始路段；同名且共用起訖節點、幾何距離不超過0.5公尺才串接。不跨越未連通的空白路段。異名道路以共享節點的接續關係呈現。",
+  "corridor_score_note": "路廊依據均分為沿線第一級網格分數，依道路與各網格交集長度加權；並非重新訓練的路廊評分或整段道路的實測熱度。灰線為完整原始路段，彩線為有第一級網格支持的沿線。",
+  "road_assessment": {
+    "date": "2026-12-01",
+    "summary_counts": {
+      "integrate_green": 37,
+      "walk_first": 252,
+      "survey_first": 1295
+    },
+    "sidewalk_dataset_url": "https://data.gov.tw/dataset/134905",
+    "sidewalk_resource_update": "2026-01-14（檔案上架更新，非逐筆現勘日期）",
+    "road_width_note": "WIDTH作歷史圖資參考路面寬，非道路紅線寬或可種植淨空；本機圖資版次未核實，須確認欄位定義及現況。",
+    "direction_note": "DIR暫依通用欄位0雙向、1單向對照，屬道路中線路段編碼。分隔道路可能各有一條單向中線，不可推論整條道路單行管制。",
+    "structure_note": "本機ROADSTRUCT欄位無法確認與所查2022規格同版；保留原碼，未核實前不解碼為橋梁／平面道路。",
+    "matching_note": "同路名＋逐道路中心線半寬加5公尺搜尋範圍，比較3/5/8公尺敏感度。屬空間初配，不是路段實測或法定人行道認定。未匹配不代表不存在。",
+    "sidewalk_note": "只以code=計畫道路片段做一般道路人行空間建議。退縮、學校、機關、公園等另外標示，不推定公有或可通行。淨寬大於總寬等不一致紀錄不用於建議。",
+    "marked_note": "交工處標線檔43016個圖元含多種代碼；缺少可確認分類、狀態及寬度單位的說明，不據此自動判定標線型人行道有無。",
+    "legal_note": "1.5m為保守規劃篩檢。第16條另有12m以下道路1.2m及經主管機關同意0.9m條件；本頁不作違規判定。實際配置仍須依現況、適用法規及主管機關確認。",
+    "legal_url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070156",
+    "guidance_url": "https://pedestriansafety.gov.taipei/Results/strategy?id=270003000000000029&page=13"
+  }
+}

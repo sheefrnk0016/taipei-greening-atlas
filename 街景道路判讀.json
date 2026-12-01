@@ -1,0 +1,186 @@
+{
+  "observed_on": "2026-12-01",
+  "method": "人工透過Google Maps街景畫面，核對標線、車流、路側停放及步行設施；非自動AI量測或道路管理資料。",
+  "coverage_note": "僅為該觀測點及影像可見範圍；不是整條路廊逐公尺調查，也不是2026-12-01即時現況。",
+  "successful_points": 6,
+  "reviewed_corridors": 3,
+  "unreviewed_corridors": 1581,
+  "imagery_note": "採畫面實際顯示拍攝年月；6處有效影像為2025-01至2025-05，並非即時道路現況。",
+  "publishing_note": "依Google街景規範，公開網站保留觀測文字及官方全景連結，不重新託管街景截圖。",
+  "policy_url": "https://about.google/brand-resource-center/products-and-services/geo-guidelines/#street-view",
+  "routes": {
+    "R0162": {
+      "road_name": "吉林路",
+      "summary": "3個觀測點可見雙向道路；路口及路側停車影響斷面，不能將整條路廊套用同一配置。",
+      "direction_summary": "已看位置可辨雙向；全線管制與尖峰配置未查證",
+      "lane_summary": "271號附近每向可辨約2條標線車道；193、396號附近也見白色分隔標線，路側停車會影響通行",
+      "parking_summary": "可見機車格、汽車及機車路側停放；停車合法性、格位總數和時段未查證",
+      "sidewalk_summary": "可見鋪面人行道、騎樓及出入口；車輛、設施與柱位可能形成瓶頸，未量測連續淨寬",
+      "planning": [
+        "先把路側機車格、汽車停放與裝卸需求逐段盤點，再評估停車空間局部轉為連續步行／植栽設施帶。這是待比較的配置方向，尚未核定移除格位。",
+        "271號附近已有路緣人行道及騎樓，優先檢查設施、停車與柱位造成的行走瓶頸；不直接在狹窄通行帶新增樹穴。",
+        "193號附近路口與出入口須保持行人穿越、轉向及視距；396號附近先確認人行動線是否被路側停放切斷。"
+      ],
+      "samples": [
+        {
+          "observation_id": "SV-JL-01",
+          "title": "吉林路193號附近",
+          "image_date": "2025-05",
+          "observed_on": "2026-12-01",
+          "latitude": 25.0597827,
+          "longitude": 121.5302191,
+          "pano_id": "3zqC0YgudhOKJ1cjAjkMiw",
+          "headings_viewed": [
+            0
+          ],
+          "direction": "雙黃線分隔對向；可見相反行車方向的標線／車流",
+          "lanes": "可見白色車道分隔線與路口轉向箭頭；不從單張影像定義全線車道數",
+          "parking": "路側可見汽車與機車停放，路口有紅線；未判定合法性",
+          "sidewalk": "路口可見鋪面人行空間及騎樓，沿線部分被停車或店前活動遮擋",
+          "limits": "人行道連續性、實際淨寬及裝卸時段未確認",
+          "source_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3zqC0YgudhOKJ1cjAjkMiw&viewpoint=25.0597827,121.5302191&heading=0&pitch=0&fov=90",
+          "confidence": "影像初判；方向較明確，車道及路側用途仍需現勘核實"
+        },
+        {
+          "observation_id": "SV-JL-02",
+          "title": "吉林路271號附近",
+          "image_date": "2025-05",
+          "observed_on": "2026-12-01",
+          "latitude": 25.0622178,
+          "longitude": 121.530338,
+          "pano_id": "csNPnHg1BsY-Nvdl7AGCyQ",
+          "headings_viewed": [
+            0,
+            90,
+            180
+          ],
+          "direction": "雙黃線及雙向車流清楚；判為此處雙向",
+          "lanes": "南北向各約2條標線車道；鄰路口箭頭及機車待停區另外計，不當一般車道",
+          "parking": "東側有白線機車停車格；西側可見汽車停放，格位用途／時段未完整確認",
+          "sidewalk": "東側可見高於車道的鋪面人行道與騎樓；電箱、桿件及機車靠近通行線",
+          "limits": "沒有從照片測量寬度；未確認西側整段連續性",
+          "source_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=csNPnHg1BsY-Nvdl7AGCyQ&viewpoint=25.0622178,121.530338&heading=0&pitch=0&fov=90",
+          "confidence": "影像初判；方向較明確，車道及路側用途仍需現勘核實"
+        },
+        {
+          "observation_id": "SV-JL-03",
+          "title": "吉林路396號附近",
+          "image_date": "2025-01",
+          "observed_on": "2026-12-01",
+          "latitude": 25.065241,
+          "longitude": 121.5303581,
+          "pano_id": "aMwvht_l18mQhJRy9BbiYQ",
+          "headings_viewed": [
+            0
+          ],
+          "direction": "可見對向分隔與車流，判為此處雙向",
+          "lanes": "兩側可見白色分隔標線；靠路緣停車區與通行車道用途需逐段確認",
+          "parking": "可見路側汽車、貨車及機車；部分有格線",
+          "sidewalk": "可見騎樓、店前鋪面與路緣；停放車輛遮擋部分通行空間",
+          "limits": "僅北向觀察，未證明全線雙側無障礙連續",
+          "source_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=aMwvht_l18mQhJRy9BbiYQ&viewpoint=25.065241,121.5303581&heading=0&pitch=0&fov=90",
+          "confidence": "影像初判；方向較明確，車道及路側用途仍需現勘核實"
+        }
+      ]
+    },
+    "R0363": {
+      "road_name": "延平北路三段",
+      "summary": "2個觀測點可見雙向標線道路；路側停放、騎樓活動與北端路口轉向需求須一起考慮。",
+      "direction_summary": "已看位置可辨雙向；未查全線時段管制",
+      "lane_summary": "112號附近可辨每向約2條標線車道；121號附近有轉向配置，不能直接推算可縮減車道",
+      "parking_summary": "兩側可見汽機車停放及店前活動；未確認所有停車格、合法性及裝卸需求",
+      "sidewalk_summary": "可見騎樓、窄路緣鋪面與出入口，通行線被機車及店前物件局部占用／遮擋；淨寬未量測",
+      "planning": [
+        "先規劃連續行人動線與機車停放整併，避免把植栽加進既有人行瓶頸。",
+        "112號附近優先比較路側停放整理、裝卸安排與局部設施帶方案；車道數調整須另查交通量、轉向及公車需求。",
+        "121號附近接近民族西路，應保留路口視距、轉向與停車場出入口；不把轉向空間直接當可種植餘地。"
+      ],
+      "samples": [
+        {
+          "observation_id": "SV-YP3-01",
+          "title": "延平北路三段112號附近",
+          "image_date": "2025-02",
+          "observed_on": "2026-12-01",
+          "latitude": 25.0669393,
+          "longitude": 121.510963,
+          "pano_id": "IV0lT7Dn4auiSYNYncY6kA",
+          "headings_viewed": [
+            0,
+            205
+          ],
+          "direction": "雙黃線及對向車流可辨，判為此處雙向",
+          "lanes": "每向可辨約2條標線車道；靠路側有停放車輛干擾",
+          "parking": "路側汽車與大量機車可見；未確認格位合法性與全日狀態",
+          "sidewalk": "可見騎樓、路緣鋪面及機車停放，部分行走路線受阻擋／遮擋",
+          "limits": "未量測人行淨寬；反向視角約205度，非精密正南",
+          "source_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IV0lT7Dn4auiSYNYncY6kA&viewpoint=25.0669393,121.510963&heading=0&pitch=0&fov=90",
+          "confidence": "影像初判；方向較明確，車道及路側用途仍需現勘核實"
+        },
+        {
+          "observation_id": "SV-YP3-02",
+          "title": "延平北路三段121號附近／民族西路南側",
+          "image_date": "2025-02",
+          "observed_on": "2026-12-01",
+          "latitude": 25.0683686,
+          "longitude": 121.5108719,
+          "pano_id": "UDVbt9wIsok-WtrgJ3142Q",
+          "headings_viewed": [
+            0
+          ],
+          "direction": "可辨雙黃線與反向箭頭／車流",
+          "lanes": "北端路口可見直行兼左轉箭頭及鄰側車道；路側停車會影響使用",
+          "parking": "東側可見路緣汽車與機車停放；西側可見停車場出入口",
+          "sidewalk": "路口可見行穿線、路緣鋪面與店前騎樓；西側出入口需檢查行人動線連續性",
+          "limits": "未確認號誌時制、禁止轉向時段、車道專用規定及停車合法性",
+          "source_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=UDVbt9wIsok-WtrgJ3142Q&viewpoint=25.0683686,121.5108719&heading=0&pitch=0&fov=90",
+          "confidence": "影像初判；方向較明確，車道及路側用途仍需現勘核實"
+        }
+      ]
+    },
+    "R0415": {
+      "road_name": "延平北路六段",
+      "summary": "33號附近影像可見雙黃線與對向交通；原DIR=1不能外推為整條道路單行。南端另一次查詢取得異常影像，未納入判讀。",
+      "direction_summary": "33號附近為可見雙向道路；原圖資單向路段碼與全路方向不可等同",
+      "lane_summary": "33號附近南向可辨約2條車道；對側部分受車流遮擋，未確認全斷面總車道數",
+      "parking_summary": "可見路緣機車、汽車／廂型車及公車通行；停車格與停靠規範未查證",
+      "sidewalk_summary": "西側可見窄的路緣抬升鋪面及騎樓，機車、柱件與店前活動壓縮／遮擋動線；東側連續性未確認",
+      "planning": [
+        "按雙向交通的可見證據討論斷面，不能把DIR=1誤當整路單行、直接釋出一側車道。",
+        "先盤點機車停放、裝卸及公車行駛／停靠，確認可連續保留的人行空間，再評估路側局部重整。",
+        "若需植栽設施帶，須補測兩側淨寬、交會與公車需求；不得只憑6–7m的歷史路段寬推算可種植面積。"
+      ],
+      "samples": [
+        {
+          "observation_id": "SV-YP6-01",
+          "title": "延平北路六段33號附近",
+          "image_date": "2025-04",
+          "observed_on": "2026-12-01",
+          "latitude": 25.087347,
+          "longitude": 121.5090371,
+          "pano_id": "pVNBi6_J6ENg_crMilMxyQ",
+          "headings_viewed": [
+            0,
+            180
+          ],
+          "direction": "雙黃線、相反行向車輛與公車可辨，判為此處雙向",
+          "lanes": "南向可辨約2條車道；北向受車輛遮擋，總數待補查",
+          "parking": "路緣機車、汽車／廂型車停放可見；未確認格位與公車停靠範圍",
+          "sidewalk": "西側路緣抬升鋪面及騎樓可見；局部被停車、柱件或店前活動遮擋",
+          "limits": "Google實際全景點較路廊參考點偏西約9m，涵蓋整個道路畫面；不等同只查R0415中線。淨寬未測量。",
+          "source_url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=pVNBi6_J6ENg_crMilMxyQ&viewpoint=25.087347,121.5090371&heading=0&pitch=0&fov=90",
+          "confidence": "影像初判；方向較明確，車道及路側用途仍需現勘核實"
+        }
+      ]
+    }
+  },
+  "excluded_attempts": [
+    {
+      "corridor_id": "R0415",
+      "requested_latitude": 25.0868,
+      "requested_longitude": 121.50926,
+      "result": "跳至第三方thresty Stvew影像、顯示2026年7月且提示此處無可用街景；畫面為高架／匝道環境，未確認與目標道路對應。",
+      "used_for_assessment": false,
+      "reason": "位置、來源及可用性不確定，排除，不用2026年日期冒充最新現況。"
+    }
+  ]
+}
