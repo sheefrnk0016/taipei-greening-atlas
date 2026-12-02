@@ -8,7 +8,7 @@
   <title>臺北增綠建議｜離線互動地圖</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/style.css?v=20261202-meanheat">
+  <link rel="stylesheet" href="assets/style.css?v=20261202-compact">
   <script defer src="assets/leaflet/leaflet.js"></script>
   <script defer src="assets/pako/pako_inflate.min.js"></script>
   <script defer src="assets/packed/map-01-31bc785ab53f.js"></script>
@@ -40,13 +40,11 @@
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 31V17m0 7-6-5m6 1 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M29.5 26.5C35 23 31.5 17 28 16c2-8-9-13-13-6-7-1-11 8-6 12-1 7 8 10 11 5 3 4 7 3 9.5-.5Z" stroke="currentColor" stroke-width="1.8"/></svg></span>
       <span><strong>臺北增綠建議</strong><small>TAIPEI GREENING ATLAS</small></span>
     </a>
-    <div class="header-note"><span class="offline-tag">離線地圖 ＋ 線上街景</span><span>從研究，到下一個會勘地點。</span></div>
     <div class="header-actions"><button id="sourceButton" class="button quiet">資料與判讀</button><button id="downloadButton" class="button primary"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v9m-3-3 3 3 3-3M4 12v4h12v-4"/></svg><span>下載清單</span></button></div>
   </header>
 
   <main class="workspace">
     <aside class="sidebar" aria-label="地點搜尋與篩選">
-      <div class="sidebar-intro"><div class="eyebrow">讓每一分綠，種在需要的地方</div><h1>哪裡，先增綠？</h1><p>從高熱與缺綠的交會處，尋找下一個<br class="desktop-only">值得走訪的街區。</p></div>
       <div class="filters">
         <div class="tabs" role="tablist" aria-label="建議類型"><button class="tab active" id="corridorTab" role="tab" aria-selected="true" data-type="corridors">道路規劃 <span id="corridorTotal">載入中</span></button><button class="tab" id="gridTab" role="tab" aria-selected="false" data-type="grids">網格依據 <span>528</span></button><button class="tab" id="roadTab" role="tab" aria-selected="false" data-type="candidates">會勘點 <span>79</span></button></div>
         <label class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="sr-only">搜尋路名、里名或編號</span><input id="searchInput" type="search" placeholder="搜尋路名、里名或編號" autocomplete="off" spellcheck="false"></label>
