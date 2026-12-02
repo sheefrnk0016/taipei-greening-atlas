@@ -1,0 +1,1 @@
+const target=new URL('../index.html',location.href);target.search=location.search;target.searchParams.set('model','30');if(!target.searchParams.has('heat'))target.searchParams.set('heat','30');location.replace(target.href);

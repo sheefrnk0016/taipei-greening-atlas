@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="以臺北地表熱度與缺綠研究，查詢第一級增綠網格及道路會勘候選的離線互動地圖。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'; frame-src https://www.google.com https://maps.google.com; font-src 'self' file:; object-src 'none'; base-uri 'none'">
-  <title>臺北增綠建議｜離線互動地圖</title>
+  <title>臺北增綠建議｜100m與30m整合地圖</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/style.css?v=20261202-30m">
+  <link rel="stylesheet" href="assets/style.css?v=20261202-30m"><link rel="stylesheet" href="assets/atlas.css?v=20261202-unified-1">
   <script defer src="assets/leaflet/leaflet.js"></script>
   <script defer src="assets/pako/pako_inflate.min.js"></script>
   <script defer src="assets/packed/map-01-31bc785ab53f.js"></script>
@@ -37,21 +37,58 @@
   <script defer src="assets/heat30/data.js"></script>
   <script defer src="assets/heat30-core.js"></script>
   <script defer src="assets/heat-layer.js"></script>
-  <script defer src="assets/app.js?v=20261202-30m"></script>
+  <script defer src="model30/assets/pixels-01-3ba28daa02.js"></script>
+<script defer src="model30/assets/pixels-02-3ea7f66dd3.js"></script>
+<script defer src="model30/assets/pixels-03-a203e231d5.js"></script>
+<script defer src="model30/assets/pixels-04-614da4bd0e.js"></script>
+<script defer src="model30/assets/pixels-05-aa8094ce4e.js"></script>
+<script defer src="model30/assets/pixels-06-9cf160cc1e.js"></script>
+<script defer src="model30/assets/pixels-07-40fc6d3d32.js"></script>
+<script defer src="model30/assets/pixels-08-0528f11d14.js"></script>
+<script defer src="model30/assets/pixels-09-fb2d0688ef.js"></script>
+<script defer src="model30/assets/pixels-10-ce08ee4511.js"></script>
+<script defer src="model30/assets/pixels-11-baf9d6dc36.js"></script>
+<script defer src="model30/assets/pixels-12-dbfbce1244.js"></script>
+<script defer src="model30/assets/pixels-13-794baf64d1.js"></script>
+<script defer src="model30/assets/pixels-14-b077b1b8ed.js"></script>
+<script defer src="model30/assets/pixels-15-1f2ad14357.js"></script>
+<script defer src="model30/assets/pixels-16-cadf90c2ea.js"></script>
+<script defer src="model30/assets/pixels-17-120497eff0.js"></script>
+<script defer src="model30/assets/pixels-18-fdfda34127.js"></script>
+<script defer src="model30/assets/pixels-19-7816918283.js"></script>
+<script defer src="model30/assets/pixels-20-edc18bb38f.js"></script>
+<script defer src="model30/assets/data.js"></script>
+<script defer src="model30/assets/map-01-1e56ac7b9f.js"></script>
+<script defer src="model30/assets/map-02-f0a75d2b8f.js"></script>
+<script defer src="model30/assets/map-03-80300adc67.js"></script>
+<script defer src="model30/assets/map-04-6294b5b0c2.js"></script>
+<script defer src="model30/assets/map-05-8f9a5e3540.js"></script>
+<script defer src="model30/assets/map-06-f64c2c4312.js"></script>
+<script defer src="model30/assets/map-07-127d5bf8bb.js"></script>
+<script defer src="model30/assets/map-08-e987f8ba84.js"></script>
+<script defer src="model30/assets/map-09-fa7a0117f8.js"></script>
+<script defer src="model30/assets/map-10-0029284054.js"></script>
+<script defer src="model30/assets/map-11-5e0b5e8c3c.js"></script>
+<script defer src="model30/assets/map-12-d41dc73297.js"></script>
+<script defer src="model30/assets/map-13-6875d0cca6.js"></script>
+<script defer src="model30/assets/map.js"></script>
+<script defer src="model30/assets/core.js"></script>
+<script defer src="model30/assets/cwa-weather-data.js"></script>
+<script defer src="assets/atlas-models.js"></script><script defer src="assets/atlas-weather.js"></script><script defer src="assets/atlas-app.js?v=20261202-unified-1"></script>
 </head>
 <body>
   <header class="header">
     <a class="brand" href="#" id="brandHome" aria-label="臺北增綠建議，回到全市">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 31V17m0 7-6-5m6 1 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M29.5 26.5C35 23 31.5 17 28 16c2-8-9-13-13-6-7-1-11 8-6 12-1 7 8 10 11 5 3 4 7 3 9.5-.5Z" stroke="currentColor" stroke-width="1.8"/></svg></span>
-      <span><strong>臺北增綠建議</strong><small>TAIPEI GREENING ATLAS</small></span>
+      <span><strong>臺北增綠建議</strong><small id="activeModelName">100公尺原版</small></span>
     </a>
-    <div class="header-actions"><button id="sourceButton" class="button quiet">資料與判讀</button><button id="downloadButton" class="button primary"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v9m-3-3 3 3 3-3M4 12v4h12v-4"/></svg><span>下載清單</span></button></div>
+    <div class="model-tabs" role="tablist" aria-label="研究版本"><button id="model100Tab" role="tab" aria-selected="true" data-model="100">100公尺原版</button><button id="model30Tab" role="tab" aria-selected="false" tabindex="-1" data-model="30">30公尺重評</button></div><div class="header-actions"><button id="sourceButton" class="button quiet">資料與判讀</button><button id="downloadButton" class="button primary"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v9m-3-3 3 3 3-3M4 12v4h12v-4"/></svg><span>下載清單</span></button></div>
   </header>
 
   <main class="workspace">
     <aside class="sidebar" aria-label="地點搜尋與篩選">
       <div class="filters">
-        <div class="tabs" role="tablist" aria-label="建議類型"><button class="tab active" id="corridorTab" role="tab" aria-selected="true" data-type="corridors">道路規劃 <span id="corridorTotal">載入中</span></button><button class="tab" id="gridTab" role="tab" aria-selected="false" data-type="grids">網格依據 <span>528</span></button><button class="tab" id="roadTab" role="tab" aria-selected="false" data-type="candidates">會勘點 <span>79</span></button></div>
+        <div class="tabs" role="tablist" aria-label="建議類型"><button class="tab active" id="corridorTab" role="tab" aria-selected="true" data-type="corridors">道路規劃 <span id="corridorTotal">載入中</span></button><button class="tab" id="gridTab" role="tab" aria-selected="false" data-type="grids"><span id="gridTabName">網格依據</span> <span id="gridTotal">528</span></button><button class="tab" id="roadTab" role="tab" aria-selected="false" data-type="candidates">會勘點 <span>79</span></button></div>
         <label class="search-box"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span class="sr-only">搜尋路名、里名或編號</span><input id="searchInput" type="search" placeholder="搜尋路名、里名或編號" autocomplete="off" spellcheck="false"></label>
         <div class="filter-row"><label><span>行政區</span><select id="districtSelect"><option value="">全臺北市</option></select></label><label id="stabilityLabel"><span>路廊類型</span><select id="routeKind"><option value="">道路與巷弄</option><option value="道路">道路</option><option value="巷弄">巷弄</option></select><select id="stabilitySelect" hidden><option value="0">不限次數</option><option value="6">至少 6 / 7 次</option><option value="7">全部 7 / 7 次</option></select></label></div>
         <div class="range-heading"><label for="scoreRange">最低優先分數</label><output id="scoreOutput" for="scoreRange">不限</output></div><input id="scoreRange" class="range" type="range" min="0" max="100" step="1" value="0" aria-label="最低優先分數">
@@ -60,14 +97,14 @@
       <div class="results-heading"><div><strong id="resultCount" aria-live="polite">528</strong><span id="resultUnit"> 個優先網格</span></div><button class="text-button" id="resetButton">重設篩選</button></div>
       <div class="list-hint" id="listHint">依優先分數排序 · 點選查看位置與依據</div>
       <div class="results" id="resultList" role="list" aria-label="篩選結果"></div>
-      <div class="sidebar-foot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v4m0 3h.01M10 2 1 18h18Z"/></svg><span id="sidebarFoot">研究網格為初篩位置，實施範圍仍須現地確認。</span></div>
+      <button id="moreResults" type="button" hidden>顯示更多</button><div class="sidebar-foot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6v4m0 3h.01M10 2 1 18h18Z"/></svg><span id="sidebarFoot">研究網格為初篩位置，實施範圍仍須現地確認。</span></div>
     </aside>
 
     <section class="map-area" aria-label="建議地點互動地圖">
       <div id="map" role="region" aria-label="臺北市增綠建議地圖"></div><div id="loadingNotice" class="map-loading" role="status">載入地圖與公園資料…</div>
       <div class="map-banner"><span class="banner-symbol" aria-hidden="true">＋</span><div><strong id="bannerTitle">先看熱，再看綠。</strong><span id="bannerSub">熱度 70% ＋ 缺綠 30% · 2026.11.27 研究版</span></div></div>
       <div class="map-tools"><button class="map-tool" id="homeButton" title="回到全市" aria-label="回到全市"><svg viewBox="0 0 22 22"><path d="M3 8V3h5m6 0h5v5M3 14v5h5m6 0h5v-5M7 11h8m-4-4v8"/></svg></button><button class="map-tool" id="layersButton" aria-expanded="false" aria-controls="layersPanel" title="背景圖層" aria-label="背景圖層"><svg viewBox="0 0 22 22"><path d="m2 8 9-5 9 5-9 5-9-5Zm1 5 8 4 8-4M3 17l8 4 8-4"/></svg></button></div>
-      <div class="layers-panel" id="layersPanel" hidden><strong>地圖圖層</strong><label><input type="checkbox" id="layerHeat">平均地表溫度<span>30m／100m</span></label><div class="heat-layer-settings"><label for="heatResolution">熱圖尺度</label><select id="heatResolution" aria-label="熱圖尺度"><option value="100">100公尺研究網格</option><option value="30">30公尺產品像元</option></select><label for="heatOpacity">熱度不透明度 <output id="heatOpacityValue">65%</output></label><input id="heatOpacity" type="range" min="20" max="90" value="65" step="5" aria-label="熱度不透明度"><p id="heatCoverage"></p></div><label><input type="checkbox" id="layerParks" checked>公園名錄點<span>放大直接看名稱</span></label><label><input type="checkbox" id="layerDistricts" checked>行政區界</label><label><input type="checkbox" id="layerVillages">里界<span>放大後顯示</span></label><label><input type="checkbox" id="layerRoads" checked>道路<span>放大後顯示更多</span></label><label><input type="checkbox" id="layerRivers" checked>河川</label><p>底圖已隨網頁封裝，無需網路。</p></div>
+      <div class="layers-panel" id="layersPanel" hidden><strong>地圖圖層</strong><label><input id="layerPlanning" type="checkbox" checked>增綠規劃<span>綠色</span></label><label><input type="checkbox" id="layerHeat">平均地表溫度<span>30m／100m</span></label><div class="heat-layer-settings"><label for="heatResolution">熱圖尺度</label><select id="heatResolution" aria-label="熱圖尺度"><option value="100">100公尺研究網格</option><option value="30">30公尺產品像元</option></select><label for="heatOpacity">熱度不透明度 <output id="heatOpacityValue">65%</output></label><input id="heatOpacity" type="range" min="20" max="90" value="65" step="5" aria-label="熱度不透明度"><p id="heatCoverage"></p></div><label><input id="showWeather" type="checkbox" checked>測站氣溫／換算體感</label><div id="weatherSettings" class="heat-layer-settings"><label for="weatherDate">氣象參考時段</label><select id="weatherDate"><option value="mean">七個研究日10:00平均</option></select><p id="weatherSummary"></p><p>臺北站背景，非各路段實測。</p><div class="weather-tools"><button id="weatherLocate" type="button">定位測站</button><button id="weatherDownload" type="button">下載氣象CSV</button></div></div><label><input type="checkbox" id="layerParks" checked>公園名錄點<span>放大直接看名稱</span></label><label><input type="checkbox" id="layerDistricts" checked>行政區界</label><label><input type="checkbox" id="layerVillages">里界<span>放大後顯示</span></label><label><input type="checkbox" id="layerRoads" checked>道路<span>放大後顯示更多</span></label><label><input type="checkbox" id="layerRivers" checked>河川</label><p>底圖已隨網頁封裝，無需網路。</p></div>
       <div class="street-control" id="streetControl"><button id="streetPerson" class="street-person" aria-label="拖曳黃色小人選位置，查看內嵌街景與周邊資訊" aria-pressed="false" title="拖曳黃色小人選位置，查看街景、公園與歷史高熱"><svg viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></button><span>拖小人看這裡<small>街景・公園・歷史高熱</small></span></div>
       <div id="streetDragGhost" class="street-drag-ghost" aria-hidden="true" hidden><svg viewBox="0 0 32 40"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></div>
       <div id="streetHint" class="street-hint" role="status" hidden>將小人放到想看街景的道路上；Esc取消</div>
@@ -75,15 +112,15 @@
       <div class="map-legend" id="legend"><strong>增綠優先分數</strong><div class="legend-ramp"><span></span><span></span><span></span></div><div class="legend-labels"><span>80–85</span><span>85–95</span><span>95–100</span></div><p id="legendNote">僅顯示第一級網格</p><div class="park-legend-key"><i></i>公園名錄點 · 放大看名稱</div></div>
       <div id="heatLegend" class="heat-legend" hidden aria-label="平均地表溫度圖例"><strong>平均地表溫度 · °C</strong><span>2025–2026 · 7個研究觀測日</span><div class="heat-color-key"><i style="background:#4575b4"></i><b>&lt;30</b><i style="background:#91bfdb"></i><b>30–35</b><i style="background:#e0f3f8"></i><b>35–40</b><i style="background:#fee090"></i><b>40–45</b><i style="background:#fdae61"></i><b>45–50</b><i style="background:#f46d43"></i><b>50–55</b><i style="background:#a50026"></i><b>≥55</b><i style="background:#9ca3af"></i><b>資料不足</b></div><p><span id="heatResolutionNote">100m研究網格</span><br>有效觀測平均；非氣溫<br>有效日數可能不同</p></div>
       <div class="map-context" id="mapContext">點選網格，展開研究依據</div>
-      <section id="detailPanel" class="detail-panel" hidden aria-label="地點詳情"><button class="close-button" id="closeDetail" aria-label="關閉地點詳情">×</button><div id="detailContent"></div></section>
+      
       <div class="toast" role="status" id="toast" hidden></div>
     </section>
     <aside id="streetCard" class="street-card location-panel" aria-label="選點街景與周邊資訊" hidden>
-      <div class="location-panel-head"><div><span class="location-eyebrow">這個位置，有什麼？</span><strong>街景與周邊資訊</strong><span id="streetCoords" aria-live="polite"></span></div><button class="text-button context-back-map" type="button" id="backToPickedMap">回到地圖</button><button id="closeStreetCard" class="close-button" aria-label="關閉選點資訊">×</button></div>
+      <div class="location-panel-head"><div><span class="location-eyebrow" id="locationVersion">地點資訊</span><strong id="locationTitle">街景與周邊資訊</strong><span id="streetCoords" aria-live="polite"></span></div><button class="text-button context-back-map" type="button" id="backToPickedMap">回到地圖</button><button id="closeStreetCard" class="close-button" aria-label="關閉選點資訊">×</button></div>
       <div class="google-mini-toolbar"><div class="google-view-switch" role="group" aria-label="Google視圖"><button id="googleStreetMode" type="button" aria-pressed="true">街景</button><button id="googleMapMode" type="button" aria-pressed="false">地圖</button></div><button id="toggleGoogleMini" type="button" aria-expanded="true" aria-controls="googleMiniFrameWrap">收合影像</button></div>
       <div id="googleMiniFrameWrap" class="google-mini-frame-wrap"><iframe id="googleMiniFrame" title="Google街景與地圖" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-      <p id="googleMiniStatus">影像需連網，由Google提供附近可用街景，並非即時影像。若此處無影像，可切換地圖並重選附近道路。下方資料對應黃色小人選點；要查別處請重新放置小人。</p>
-      <div id="pointContext" class="point-context"></div>
+      <p id="googleMiniStatus">Google附近街景，需連網、非即時。資料依黃色小人選點；影像內前進不改變選點。</p>
+      <section class="basic-info" aria-label="基本資訊"><h3>基本資訊</h3><div id="weatherReadout" class="weather-readout" hidden></div><div id="pointContext" class="point-context"></div></section><details id="detailPanel" class="advanced-info" hidden><summary>進階研究資訊</summary><button id="closeDetail" type="button" hidden>關閉研究資訊</button><div id="detailContent"></div></details><details id="weatherAdvanced" class="advanced-info"><summary>氣象觀測資料與公式</summary><div id="weatherAdvancedBody"></div></details><details class="advanced-info"><summary>歷史地表高熱與觀測資料</summary><div id="advancedContext"></div></details>
     </aside>
   </main>
   <footer class="statusbar"><span><span class="status-dot"></span>研究地圖可離線・Google街景需連網</span><span class="status-right">臺北熱島與都市綠化研究<span class="status-divider">／</span>規劃參考・非施工核定</span></footer>
