@@ -1,4 +1,4 @@
-/* Offline research map; Google Street View opens only after a user action. */
+/* Offline research map; Google mini-map loads only after a user-selected location. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -198,7 +198,7 @@
     const gridButtons=p.grid_ids.map(id=>`<button type="button" class="corridor-chip" data-grid-id="${esc(id)}">#${esc(id)}</button>`).join('');
     const candidateButtons=p.candidate_ids.map(id=>`<button type="button" class="corridor-chip" data-candidate-id="${esc(id)}">${esc(id)}</button>`).join('');
     return `<div class="detail-head"><div class="detail-kicker">相連道路路廊 · ${esc(p.corridor_id)}</div><h2>${esc(p.road_name)}</h2><div class="detail-loc">${esc(p.district)} · ${esc(p.road_kind)}<br>${p.source_edge_count}個原始路段串接，依實際路網節點連通</div><div class="detail-score"><div><strong class="score-number">${scoreFmt(p.score)}</strong><span class="score-denom">沿線依據均分</span></div><span>完整路口間路段</span></div></div>
-    <div class="detail-body"><div class="detail-street"><a class="button street-detail-link" href="${esc(streetURL(p.latitude,p.longitude))}" target="_blank" rel="noopener noreferrer">在 Google 看這段道路</a><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>以實際道路線上的參考點開啟附近影像，需連網；仍須核對拍攝日期與現地狀況。</p></div>
+    <div class="detail-body"><div class="detail-street"><a class="button street-detail-link" href="${esc(streetURL(p.latitude,p.longitude))}" target="_blank" rel="noopener noreferrer">在 Google 看這段道路</a><button class="text-button street-inline-detail" data-lat="${p.latitude}" data-lng="${p.longitude}" type="button">在Google小視窗查看此位置</button><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>以實際道路線上的參考點開啟附近影像，需連網；仍須核對拍攝日期與現地狀況。</p></div>
     <div class="metric-grid">${metric('整段路廊長度',n(p.length_m,0),'m')}${metric('有網格支持的沿線',pct(p.supported_fraction,100))}${metric('支持網格',n(p.grid_count,0),'格')}${metric('可接續的路廊',n(neighbors.length,0),'條')}</div>
     ${streetObservationsHTML(p)}
     ${roadAssessmentHTML(p)}
@@ -309,7 +309,7 @@
         <h3>${bulletIcon}道路會勘建議</h3><div class="advice"><p>新版優先分數至少90分，且與對應機關管理市有地交集至少90%，符合本研究優先會勘門檻。</p><p>先由道路管理單位逐段確認空間條件，再決定是否適合增綠及實施範圍。</p></div><h3>會勘時逐項核對</h3><ul class="check-list"><li>無障礙動線、人行淨寬與行人通行需求。</li><li>地下管線、可用根域與植栽養護條件。</li><li>地籍、現況用途與管理權責。</li><li>鄰近既有樹木、出入口及交叉口視距。</li></ul><h3>篩選對應機關</h3><div class="manager-text">${esc(p.expected_manager)}</div><p>比例為候選投影與宗地的面積交集，不能解讀為已核可種植比例。市有地認定與本研究雙來源權屬規則一致；現況仍須查證。</p>
         <h3>LightGBM 比較資訊</h3><div class="compare-block"><div class="compare-row"><span>與配對觀測第一級網格交集</span><strong>${pct(p.matched_obs_fraction, 100)}</strong></div><div class="compare-row"><span>與模型第一級網格交集</span><strong>${pct(p.matched_model_fraction, 100)}</strong></div><p class="compare-note">這是候選投影與配對比較網格的空間交集比例，不是模型可信度、成功機率或預期降溫效果；沒有參與會勘候選主排序。</p></div>`;
     }
-    const street = `<div class="detail-street"><a class="button street-detail-link" href="${esc(streetURL(p.latitude, p.longitude))}" target="_blank" rel="noopener noreferrer">在 Google 看附近街景</a><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>街景需連網，於新分頁開啟。位置以本候選中心點查詢附近影像；影像位置及拍攝日期依 Google 顯示。</p></div>`;
+    const street = `<div class="detail-street"><a class="button street-detail-link" href="${esc(streetURL(p.latitude, p.longitude))}" target="_blank" rel="noopener noreferrer">在 Google 看附近街景</a><button class="text-button street-inline-detail" data-lat="${p.latitude}" data-lng="${p.longitude}" type="button">在Google小視窗查看此位置</button><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>街景需連網，於新分頁開啟。位置以本候選中心點查詢附近影像；影像位置及拍攝日期依 Google 顯示。</p></div>`;
     return head + `<div class="detail-body">${street}${body}<p class="detail-note">${esc(M.centroid_note)}${grid ? ' 地表溫度不等於近地面氣溫；七日觀測不代表全年。' : ' ' + esc(M.candidate_note)}</p><div class="coords">中心點 ${n(p.latitude, 6)}, ${n(p.longitude, 6)}</div><p class="compare-note">資料版本：2026-11-27 · 僅供規劃參考</p></div>`;
   }
 
@@ -360,7 +360,7 @@
     $('streetHint').hidden = !enabled;
     if (enabled) { closeDetail(); $('layersPanel').hidden = true; $('layersButton').setAttribute('aria-expanded', 'false'); }
   }
-  function showStreetLocation(latlng, open = false) {
+  function showStreetLocation(latlng) {
     setStreetMode(false);
     streetMarker.clearLayers();
     const icon = L.divIcon({ className: 'street-location-pin', html: personButton.innerHTML, iconSize: [30, 40], iconAnchor: [15, 37] });
@@ -368,8 +368,14 @@
     $('streetCoords').textContent = `${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
     $('streetOpenLink').href = streetURL(latlng.lat, latlng.lng);
     $('streetMapLink').href = streetURL(latlng.lat, latlng.lng, false);
+    const embedded = new URL('https://maps.google.com/maps');
+    embedded.searchParams.set('q', `${latlng.lat.toFixed(7)},${latlng.lng.toFixed(7)}`);
+    embedded.searchParams.set('z', '18');embedded.searchParams.set('hl', 'zh-TW');embedded.searchParams.set('output', 'embed');
+    $('googleMiniFrame').src = embedded.href;
+    $('googleMiniFrameWrap').hidden = false;
+    $('toggleGoogleMini').setAttribute('aria-expanded', 'true');$('toggleGoogleMini').textContent = '收合地圖';
     $('streetCard').hidden = false;
-    if (open) window.open($('streetOpenLink').href, '_blank', 'noopener,noreferrer');
+    $('streetCard').closest('.map-area').classList.add('google-mini-open');
   }
   function dropLatLng(clientX, clientY) {
     const rect = $('map').getBoundingClientRect();
@@ -400,7 +406,7 @@
     ghost.style.left = event.clientX + 'px'; ghost.style.top = event.clientY + 'px';
     document.body.classList.add('street-dragging');
     $('streetHint').hidden = false;
-    $('streetHint').textContent = '放開小人，在新分頁開啟附近 Google 街景';
+    $('streetHint').textContent = '放開小人，同步更新 Google 地圖小視窗';
     event.preventDefault();
   });
   personButton.addEventListener('pointerup', event => {
@@ -411,7 +417,7 @@
     if (moved) {
       suppressPersonClick = true;
       setTimeout(() => { suppressPersonClick = false; }, 0);
-      if (location) showStreetLocation(location, true);
+      if (location) showStreetLocation(location);
       else { setStreetMode(false); toast('請將小人放在地圖上；也可以點小人後，再點選位置。'); }
     }
   });
@@ -419,13 +425,22 @@
   personButton.addEventListener('lostpointercapture', () => { if (pointerDrag) { finishDrag(); setStreetMode(false); } });
   personButton.addEventListener('click', () => {
     if (suppressPersonClick) return;
-    $('streetHint').textContent = '點一下地圖道路，在新分頁開啟 Google 街景；Esc取消';
+    $('streetHint').textContent = '點一下地圖道路，同步 Google 地圖小視窗；Esc取消';
     setStreetMode(!streetMode);
   });
-  map.on('click', event => { if (streetMode) showStreetLocation(event.latlng, true); });
-  $('closeStreetCard').addEventListener('click', () => { $('streetCard').hidden = true; streetMarker.clearLayers(); });
+  map.on('click', event => { if (streetMode) showStreetLocation(event.latlng); });
+  $('closeStreetCard').addEventListener('click', () => {
+    $('streetCard').hidden = true;streetMarker.clearLayers();$('googleMiniFrame').removeAttribute('src');
+    $('streetCard').closest('.map-area').classList.remove('google-mini-open');
+  });
+  $('toggleGoogleMini').addEventListener('click',()=>{
+    const hidden = !$('googleMiniFrameWrap').hidden;$('googleMiniFrameWrap').hidden=hidden;
+    $('toggleGoogleMini').setAttribute('aria-expanded',String(!hidden));$('toggleGoogleMini').textContent=hidden?'展開地圖':'收合地圖';
+  });
   $('detailContent').addEventListener('click', event => {
-    if (event.target.closest('.street-pick-detail')) { $('streetHint').textContent = '點一下地圖道路，在新分頁開啟 Google 街景；Esc取消'; setStreetMode(true); if (innerWidth <= 760) $('map').scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    const inline = event.target.closest('.street-inline-detail');
+    if(inline){closeDetail();showStreetLocation(L.latLng(Number(inline.dataset.lat),Number(inline.dataset.lng)));return;}
+    if (event.target.closest('.street-pick-detail')) { $('streetHint').textContent = '點一下地圖道路，同步 Google 地圖小視窗；Esc取消'; setStreetMode(true); if (innerWidth <= 760) $('map').scrollIntoView({ block: 'start', behavior: 'instant' }); }
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { finishDrag(); setStreetMode(false); } });
   for (const [id, name, layer] of [['layerDistricts', 'districts', districtLayer], ['layerVillages', 'villages', villageLayer], ['layerRoads', 'roads', roadLayer], ['layerRivers', 'rivers', waterLayer]]) {
