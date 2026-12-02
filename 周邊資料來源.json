@@ -72,5 +72,7 @@
       "sha256": "78d7ee1b4795c364578ded2b77a8d0be018a4aaabda28b8f1415da13d9b4ef40"
     }
   ],
-  "data_js_sha256": "9cd899be2d0de3711ce4b4e0e820cf29aec7b97953c55dd6f903183fae828e16"
+  "uncompressed_source_script_sha256": "9cd899be2d0de3711ce4b4e0e820cf29aec7b97953c55dd6f903183fae828e16",
+  "packed_decoder_sha256": "1c086bf6bdb1b4caac6656ae48bc9703a25c2c7cbc0814ebeb6c1c19d1a6e407",
+  "packed_payload_manifest": "assets/packed/manifest.json"
 }

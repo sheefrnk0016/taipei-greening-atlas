@@ -11,6 +11,9 @@
   }
   const D = window.TAIPEI_DATA;
   const M = D.meta;
+  const roadGrouping=window.TAIPEI_ROAD_GROUPS;
+  const expandedRoadGroups=new Set();
+  let currentRoadGroups=[];
   const SV = window.STREET_OBSERVATIONS || { routes: {} };
   const LOCAL=window.LOCAL_CONTEXT;
   const contextCore=LOCAL&&window.proj4&&window.TAIPEI_CONTEXT_CORE?window.TAIPEI_CONTEXT_CORE.create(LOCAL,window.proj4):null;
@@ -126,7 +129,7 @@
 
   const allDistricts = D.districts.features.map(f => f.properties.name).sort((a, b) => a.localeCompare(b, 'zh-TW'));
   allDistricts.forEach(name => { const option = document.createElement('option'); option.value = name; option.textContent = name; $('districtSelect').append(option); });
-  $('corridorTotal').textContent = D.corridors.features.length;
+  $('corridorTotal').textContent = roadGrouping.group(D.corridors.features).length;
   for (const type of ['grids', 'candidates', 'corridors']) {
     D[type].features.forEach(f => {
       const p = f.properties;
@@ -135,9 +138,10 @@
     D[type].features.sort((a, b) => b.properties.score - a.properties.score || (type==='corridors' ? b.properties.length_m-a.properties.length_m : 0) || key(a).localeCompare(key(b), undefined, { numeric: true }));
   }
   function filterFeatures() {
-    const query = $('searchInput').value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean), district = $('districtSelect').value;
+    const query = $('searchInput').value.trim().normalize('NFKC').toLocaleLowerCase().split(/\s+/).filter(Boolean), district = $('districtSelect').value;
     const minScore = Number($('scoreRange').value), stable = Number($('stabilitySelect').value);
-    if(state.type==='corridors') return D.corridors.features.filter(f=>{const p=f.properties;return(!district||p.district_names.includes(district))&&p.score>=minScore&&(!$('routeKind').value||p.road_kind===$('routeKind').value)&&(!$('assessmentSelect').value||($('assessmentSelect').value==='street_reviewed'?!!SV.routes[p.corridor_id]:p.conditions?.assessment_category===$('assessmentSelect').value))&&query.every(q=>f._search.includes(q));});
+    const exactRoad=state.type==='corridors'&&query.length===1&&D.corridors.features.some(f=>roadGrouping.nameOf(f).toLocaleLowerCase()===query[0])?query[0]:null;
+    if(state.type==='corridors') return D.corridors.features.filter(f=>{const p=f.properties;return(!district||p.district_names.includes(district))&&p.score>=minScore&&(!$('routeKind').value||p.road_kind===$('routeKind').value)&&(!$('assessmentSelect').value||($('assessmentSelect').value==='street_reviewed'?!!SV.routes[p.corridor_id]:p.conditions?.assessment_category===$('assessmentSelect').value))&&(exactRoad?roadGrouping.nameOf(f).toLocaleLowerCase()===exactRoad:query.every(q=>f._search.includes(q)));});
     return D[state.type].features.filter(f => {
       const p = f.properties;
       return (!district || p.district === district) && p.score >= minScore && (state.type !== 'grids' || !stable || (isValue(p.loo_selected) && p.loo_selected >= stable)) && query.every(q => f._search.includes(q));
@@ -176,17 +180,28 @@
     if (state.selected && !state.filtered.some(f => key(f) === state.selected)) closeDetail();
   }
 
+  function routeRowHTML(f,nested=false){
+    const p=f.properties,id=key(f);
+    return `<button class="result-row${nested?' route-segment':''}${state.selected===id?' selected':''}" ${nested?'':'role="listitem"'} data-id="${esc(id)}" aria-label="${esc(p.road_name)}，${esc(id)}，${n(p.length_m,0)}公尺"><span class="result-main"><span class="result-top"><strong>${nested?esc(id):esc(p.road_name)}</strong>${nested?'':`<span class="result-id">${esc(id)}</span>`}</span><span class="result-sub">${esc(p.district)} · ${n(p.length_m,0)}m · ${p.grid_count}格依據</span>${nested?`<span class="segment-endpoints">${p.endpoints.map(esc).join(' ～ ')}</span>`:''}${p.conditions?`<span class="list-assessment">${esc(p.conditions.assessment_title)} · 初評</span>`:''}</span><span class="score-badge ${badgeClass(p.score)}">${scoreFmt(p.score)}<small>依據均分</small></span></button>`;
+  }
+  function renderCorridorList(){
+    currentRoadGroups=roadGrouping.group(state.filtered);
+    $('resultCount').textContent=currentRoadGroups.length.toLocaleString('zh-TW');$('resultUnit').textContent=' 個路名';
+    $('listHint').textContent=`同名整併 · ${state.filtered.length}個區段；按各路名最高依據均分排序`;
+    $('resultList').innerHTML=currentRoadGroups.length?currentRoadGroups.map((g,i)=>{
+      if(g.members.length===1)return routeRowHTML(g.members[0]);
+      const expanded=expandedRoadGroups.has(g.name),selected=g.members.some(f=>key(f)===state.selected),statuses=[...new Set(g.members.map(f=>f.properties.conditions?.assessment_title).filter(Boolean))];
+      return `<div class="road-group${selected?' has-selection':''}" role="listitem" aria-label="${esc(g.name)}，${g.members.length}個區段"><button class="road-group-toggle" data-road-group="${esc(g.name)}" aria-expanded="${expanded}" aria-controls="roadGroup${i}"><span class="result-main"><span class="result-top"><strong>${esc(g.name)}</strong><span class="result-id">${g.members.length}個區段</span></span><span class="result-sub">${esc(g.districts.join('／'))} · 同路名合併顯示</span><span class="list-assessment">${esc(statuses.length===1?statuses[0]:'含多種規劃條件，展開查看')} · 初評</span><span class="group-action">${expanded?'收合區段':'展開區段'}</span></span><span class="score-badge ${badgeClass(g.max_score)}">${scoreFmt(g.max_score)}<small>最高均分</small></span></button><div class="road-group-segments" id="roadGroup${i}" ${expanded?'':'hidden'}><p>原圖資區段分別保留；可能分向、重疊或不相連，不相加為工程長度。</p>${g.members.map(f=>routeRowHTML(f,true)).join('')}</div></div>`;
+    }).join(''):'<div class="empty-state"><strong>沒有符合的道路</strong>試著搜尋路名、調整行政區，<br>或按「重設篩選」。</div>';
+  }
   function renderCorridors(){
-    state.filtered=filterFeatures();
-    $('resultCount').textContent=state.filtered.length.toLocaleString('zh-TW');$('resultUnit').textContent=' 條道路路廊';
+    state.filtered=filterFeatures();renderCorridorList();
     $('scoreOutput').textContent=Number($('scoreRange').value)?$('scoreRange').value+' 分以上':'不限';
-    $('listHint').textContent='均分為熱需求依據；規劃條件另行初評';
     $('downloadButton').disabled=!state.filtered.length;
-    $('sidebarFoot').textContent='路廊為規劃討論單位，沿線權屬與植栽空間須逐段確認。';
-    $('bannerTitle').textContent='沿著道路，串起綠意。';$('bannerSub').textContent='同名道路相連成廊 · 周邊路口可接續查看';
-    $('legendNote').textContent='彩線：網格依據；灰線：完整道路。選取後藍虛線為相連路廊，紫面為人行道片段圖資。';
-    $('mapContext').textContent='點選路廊，查看整段道路與接續關係';
-    $('resultList').innerHTML=state.filtered.length?state.filtered.map(f=>{const p=f.properties;return `<button class="result-row${state.selected===key(f)?' selected':''}" role="listitem" data-id="${esc(key(f))}" aria-label="${esc(p.road_name)}，${esc(key(f))}，${n(p.length_m,0)}公尺"><span class="result-main"><span class="result-top"><strong>${esc(p.road_name)}</strong><span class="result-id">${esc(key(f))}</span></span><span class="result-sub">${esc(p.district)} · ${n(p.length_m,0)}m · ${p.grid_count}格依據</span>${p.conditions ? '<span class="list-assessment">'+esc(p.conditions.assessment_title)+' · 初評</span>' : ''}</span><span class="score-badge ${badgeClass(p.score)}">${scoreFmt(p.score)}<small>依據均分</small></span></button>`;}).join(''):'<div class="empty-state"><strong>沒有符合的路廊</strong>試著搜尋路名、調整行政區，<br>或按「重設篩選」。</div>';
+    $('sidebarFoot').textContent='一個路名一張卡片；個別區段幾何、分數與原始編號保留。';
+    $('bannerTitle').textContent='沿著道路，串起綠意。';$('bannerSub').textContent='同路名整併清單 · 展開查看各區段';
+    $('legendNote').textContent='彩線：網格依據；灰線：完整道路；綠點：公園名錄。區段幾何保持原樣。';
+    $('mapContext').textContent='點選道路，展開區段與研究依據';
     mainLayer.clearLayers();roadPins.clearLayers();
     const ids=new Set(state.filtered.map(key));
     corridorLayer.addData({type:'FeatureCollection',features:state.filtered});
@@ -267,12 +282,14 @@
     $('mapContext').hidden = false;
     selectedLayer.clearLayers(); selectedPin.clearLayers();neighborLayer.clearLayers();sidewalkLayer.clearLayers();
     document.querySelectorAll('.result-row.selected').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.road-group.has-selection').forEach(el=>el.classList.remove('has-selection'));
   }
   function selectFeature(id, zoom = true) {
     if(!$('streetCard').hidden)closeLocationPanel();
     const feature = state.filtered.find(f => key(f) === String(id));
     if (!feature) return;
     state.selected = String(id);
+    if(state.type==='corridors'){expandedRoadGroups.add(roadGrouping.nameOf(feature));renderCorridorList();}
     selectedLayer.clearLayers(); selectedLayer.addData(feature); selectedPin.clearLayers();
     const p = feature.properties, grid = state.type === 'grids';
     selectedLayer.setStyle({weight:state.type==='corridors'?7:3});
@@ -317,6 +334,7 @@
   }
 
   function reset() {
+    expandedRoadGroups.clear();
     if(!$('streetCard').hidden)closeLocationPanel();
     $('searchInput').value = ''; $('districtSelect').value = ''; $('scoreRange').value = '0'; $('stabilitySelect').value = '0';
     $('routeKind').value='';$('assessmentSelect').value='';closeDetail(); renderResults(); $('resultList').scrollTop = 0; home();
@@ -329,7 +347,16 @@
     $('stabilityLabel').title = state.type === 'grids' ? '' : '道路候選沒有逐日剔除入選次數，此條件不套用。';
     renderResults(); $('resultList').scrollTop = 0;
   }));
-  $('resultList').addEventListener('click', event => { const row = event.target.closest('[data-id]'); if (row) selectFeature(row.dataset.id); });
+  $('resultList').addEventListener('click',event=>{
+    const toggle=event.target.closest('[data-road-group]');
+    if(toggle){
+      const name=toggle.dataset.roadGroup,g=currentRoadGroups.find(x=>x.name===name),expand=!expandedRoadGroups.has(name);
+      if(expand)expandedRoadGroups.add(name);else expandedRoadGroups.delete(name);
+      if(expand&&g){closeDetail();if(!$('streetCard').hidden)closeLocationPanel();const bounds=L.geoJSON({type:'FeatureCollection',features:g.members}).getBounds();if(bounds.isValid())map.fitBounds(bounds.pad(.15),{paddingTopLeft:[35,100],paddingBottomRight:[30,40],maxZoom:17,animate:false});}
+      renderCorridorList();return;
+    }
+    const row=event.target.closest('[data-id]');if(row)selectFeature(row.dataset.id);
+  });
   $('searchInput').addEventListener('input', renderResults);
   ['districtSelect', 'stabilitySelect'].forEach(id => $(id).addEventListener('change', renderResults));
   $('routeKind').addEventListener('change',renderResults);
@@ -355,6 +382,21 @@
   map.getPane('streetLocation').style.pointerEvents = 'none';
   const streetMarker = L.layerGroup().addTo(map);
   const contextParks=L.layerGroup().addTo(map),contextFootprint=L.layerGroup().addTo(map);
+  const catalogParks=L.layerGroup().addTo(map);let parkLayerEnabled=true;
+  function renderCatalogParks(){
+    catalogParks.clearLayers();if(!parkLayerEnabled||!LOCAL)return;
+    const bounds=map.getBounds().pad(.1),labels=map.getZoom()>=14.25;
+    LOCAL.parks.forEach(p=>{
+      const location=L.latLng(p.latitude,p.longitude);if(!bounds.contains(location))return;
+      const marker=L.circleMarker(location,{radius:map.getZoom()<13?3:5,color:'#fff',weight:1.1,fillColor:'#318355',fillOpacity:.92});
+      marker.bindTooltip(p.name,{permanent:labels,direction:'top',offset:[0,-4],className:'park-name-label'});
+      marker.on('click',()=>{if(!streetMode)showStreetLocation(location);});marker.addTo(catalogParks);
+    });
+  }
+  map.on('moveend zoomend',renderCatalogParks);
+  $('layerParks').addEventListener('change',()=>{parkLayerEnabled=$('layerParks').checked;renderCatalogParks();});
+  map.whenReady(renderCatalogParks);
+
   let selectedLocation=null,googleView='street',contextRadius=500,contextTab='parks',contextResult=null,selectedPano=null;
   const personButton = $('streetPerson');
   const ghost = $('streetDragGhost');
@@ -397,7 +439,7 @@
     L.circle(selectedLocation,{radius:contextRadius,color:'#438463',weight:1,dashArray:'4 5',fillOpacity:.025,interactive:false}).addTo(contextFootprint);
     const footprint=contextCore.gridGeometry(g);
     if(footprint)L.geoJSON(footprint,{interactive:false,style:{color:'#d29927',weight:1.8,fillOpacity:.06}}).addTo(contextFootprint);
-    c.parks.forEach(p=>L.circleMarker([p.latitude,p.longitude],{radius:5,color:'#fff',weight:1.5,fillColor:'#35835b',fillOpacity:1}).bindTooltip(`${p.name} · 名錄點約${n(p.distance_m,0)}m`).on('click',()=>showStreetLocation(L.latLng(p.latitude,p.longitude))).addTo(contextParks));
+
   }
   function showStreetLocation(latlng,pano=null){
     setStreetMode(false);closeDetail();selectedLocation=L.latLng(latlng.lat,latlng.lng);selectedPano=pano;if(pano)googleView='street';
@@ -528,7 +570,7 @@
   let toastTimer;
   function toast(text) { clearTimeout(toastTimer); $('toast').textContent = text; $('toast').hidden = false; toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3200); }
 
-  $('sourceContent').innerHTML = `<h3>這張地圖能回答什麼？</h3><p>哪些街區值得優先查勘，以及排序背後有哪些研究依據。預設以相連道路路廊呈現建議；「網格依據」保留新版528格供查核，「會勘點」保留79組原候選。這是規劃初篩，實施位置及範圍須由現地調查決定。</p><div class="method-line">優先分數 = 100 ×（0.70 × 熱度 ＋ 0.30 × 缺綠）</div><p>第一級取合格頻繁高熱格網的面積加權第80百分位以上，本版門檻約80.225分。「缺綠」為研究中的NDVI缺口指標；高熱頻率為有效觀測日中的高熱比例，分母可能因網格而異。</p><h3>先分清楚，再使用</h3><p><strong>觀測範圍：</strong>七個日間衛星觀測日：${M.dates.map(esc).join('、')}。地表溫度不等於氣溫，也不代表全天或全年暴露。</p><p><strong>穩定性：</strong>逐日剔除會重新計算支持度、指標及門檻；397個網格在七次均入選。這反映日期取樣敏感性，不代表預測正確率。</p><p><strong>道路權屬：</strong>市有地須符合市府與內政部雙來源規則；以分數至少90、對應管理機關市有地交集至少90%為會勘初篩門檻。候選投影不是已核可施工範圍，79組候選可能互相重疊。</p><p><strong>模型比較：</strong>LightGBM為同日同格保留樣本預測的比較資訊，使用配對觀測與模型各自的第一級篩選。沒有參與主排序，也不推估植樹後降溫幅度。</p><p><strong>位置標籤：</strong>${esc(M.centroid_note)}里界為2025年參考版；道路及背景圖資不代表即時現況。</p><h3>圖資來源與版本</h3>${M.sources.map(s => `<article class="source-card"><h4>${esc(s.layer)}</h4><p>${esc(s.date)}</p><p>${esc(s.note)}</p><code>${esc(s.path)}</code></article>`).join('')}<h3>離線與下載</h3><p>解壓縮整個資料夾後，雙擊index.html；請保留旁邊的assets資料夾。地圖程式、向量圖資和樣式都儲存在本機，研究地圖可離線使用。黃色小人與詳情按鈕會在本頁內嵌Google街景，不必額外開分頁；街景需連網，影像位置與日期依Google提供。選點後可查看公園名錄點與歷史衛星地表高熱，兩者可離線查詢。沒有帳號登入或雲端儲存。CSV只匯出當前清單，缺值標為「資料不足」，使用UTF-8 BOM編碼。</p><p>向量底圖以公尺座標EPSG:3826進行裁切，再轉為經緯度供網頁顯示。背景圖形經輕度簡化，研究網格與候選投影未簡化。</p><p>地圖引擎：Leaflet 1.9.4（BSD-2-Clause，授權檔隨附）。網頁更新日期：2026-12-02。</p>`;
+  $('sourceContent').innerHTML = `<h3>這張地圖能回答什麼？</h3><p>哪些街區值得優先查勘，以及排序背後有哪些研究依據。預設以路名整併清單呈現1,584個路廊區段，共1,271個路名；展開後各段數值與幾何保留。「網格依據」保留新版528格供查核，「會勘點」保留79組原候選。這是規劃初篩，實施位置及範圍須由現地調查決定。</p><div class="method-line">優先分數 = 100 ×（0.70 × 熱度 ＋ 0.30 × 缺綠）</div><p>第一級取合格頻繁高熱格網的面積加權第80百分位以上，本版門檻約80.225分。「缺綠」為研究中的NDVI缺口指標；高熱頻率為有效觀測日中的高熱比例，分母可能因網格而異。</p><h3>先分清楚，再使用</h3><p><strong>觀測範圍：</strong>七個日間衛星觀測日：${M.dates.map(esc).join('、')}。地表溫度不等於氣溫，也不代表全天或全年暴露。</p><p><strong>穩定性：</strong>逐日剔除會重新計算支持度、指標及門檻；397個網格在七次均入選。這反映日期取樣敏感性，不代表預測正確率。</p><p><strong>道路權屬：</strong>市有地須符合市府與內政部雙來源規則；以分數至少90、對應管理機關市有地交集至少90%為會勘初篩門檻。候選投影不是已核可施工範圍，79組候選可能互相重疊。</p><p><strong>模型比較：</strong>LightGBM為同日同格保留樣本預測的比較資訊，使用配對觀測與模型各自的第一級篩選。沒有參與主排序，也不推估植樹後降溫幅度。</p><p><strong>位置標籤：</strong>${esc(M.centroid_note)}里界為2025年參考版；道路及背景圖資不代表即時現況。</p><h3>圖資來源與版本</h3>${M.sources.map(s => `<article class="source-card"><h4>${esc(s.layer)}</h4><p>${esc(s.date)}</p><p>${esc(s.note)}</p><code>${esc(s.path)}</code></article>`).join('')}<h3>離線與下載</h3><p>解壓縮整個資料夾後，雙擊index.html；請保留旁邊的assets資料夾。地圖程式、向量圖資和樣式都儲存在本機，研究地圖可離線使用。黃色小人與詳情按鈕會在本頁內嵌Google街景，不必額外開分頁；街景需連網，影像位置與日期依Google提供。選點後可查看公園名錄點與歷史衛星地表高熱，兩者可離線查詢。沒有帳號登入或雲端儲存。CSV保留當前篩選的個別區段，與卡片合併的路名數不同，缺值標為「資料不足」，使用UTF-8 BOM編碼。</p><p>向量底圖以公尺座標EPSG:3826進行裁切，再轉為經緯度供網頁顯示。背景圖形經輕度簡化，研究網格與候選投影未簡化。</p><p>地圖引擎：Leaflet 1.9.4（BSD-2-Clause，授權檔隨附）。網頁更新日期：2026-12-02。</p>`;
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路相連，整段討論</h3><p>${esc(M.corridor_method)}</p><p>${esc(M.corridor_score_note)}</p><p>路廊長度不是可植樹長度；79組候選的權屬初篩不能外推到整段道路。此路廊彙整是網站新增的規劃呈現，並未變更原研究528格或79組候選。</p>`);
   if(M.road_assessment)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路條件：有資料才評估</h3><p>${esc(M.road_assessment.road_width_note)}</p><p>${esc(M.road_assessment.direction_note)}</p><p>${esc(M.road_assessment.structure_note)}</p><p>${esc(M.road_assessment.matching_note)}</p><p>${esc(M.road_assessment.sidewalk_note)}</p><p>${esc(M.road_assessment.marked_note)}</p><p>${esc(M.road_assessment.legal_note)}</p><p>人行道資源更新：${esc(M.road_assessment.sidewalk_resource_update)}。路廊顯示的是圖資初配及條件式建議，不表示已核定車道重整、停車移除、種植數量或工程範圍。</p>`);
   if(LOCAL)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>選點周邊：公園與歷史地表高熱</h3><p>${esc(LOCAL.meta.park_snapshot)}；共606個公園名錄點。${esc(LOCAL.meta.park_distance_note)}資料來源：<a href="${esc(LOCAL.meta.park_source_url)}" target="_blank" rel="noopener noreferrer">臺北市公園基本資料</a>。</p><p>${esc(LOCAL.meta.history_note)}${esc(LOCAL.meta.nonurban_note)}</p><p>${esc(LOCAL.meta.temperature_note)}${esc(LOCAL.meta.high_heat_note)}原始100m網格逐日觀測及日期QA表隨研究保存；未用最近格子的觀測外推到無資料選點。</p>`);
@@ -538,6 +580,7 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('sourceDialog').open) { closeDetail(); $('layersPanel').hidden = true; $('layersButton').setAttribute('aria-expanded', 'false'); } });
   window.addEventListener('resize', () => map.invalidateSize());
   renderResults();
+  $('loadingNotice').hidden=true;
   // Read-only diagnostics used by the accompanying acceptance checks.
   window.TaipeiMapDiagnostics = () => ({ type: state.type, count: state.filtered.length, selected: state.selected, leaflet: L.version, bounds: map.getBounds().toBBoxString(), zoom: map.getZoom(), backgroundRoadCount: roadLayer.getLayers().length, villageBoundariesVisible: map.hasLayer(villageLayer), dataVersion: M.version });
 })();

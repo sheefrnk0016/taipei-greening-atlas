@@ -1,0 +1,52 @@
+{
+  "version": "2026-12-02",
+  "format": "zlib-base64 classic script parts; bundled pako 2.1.0",
+  "background_coordinate_decimals": 6,
+  "background_display_rounding_bound_m": 0.079,
+  "research_fields_and_geometries_unchanged": true,
+  "research_sha256": {
+    "grids": "eb8821906adb97af1310099c6b86ed3eb3e08fd84080046414302ef949fb0758",
+    "candidates": "c7ff438f0e0350c21b6de015d10dc71c998f5147cee2acf485d96c6a0c0c92b6",
+    "corridors": "a6bb5146d9bce764363dd76e3782078061d60c137649e0bb4e20809eb4d8966e",
+    "corridorEvidence": "cbf0c7b8b1be437b9d81a5fdfe87259273ac84f78d1096116b2aea28c857fce2",
+    "sidewalkEvidence": "43b5c355c9d89e0a13e75ddd9970f9ff0790704ce3cce29285aa77903e7579fd"
+  },
+  "payloads": [
+    {
+      "name": "map",
+      "variable": "TAIPEI_DATA",
+      "decoder": "assets/data.js",
+      "raw_json_bytes": 16662596,
+      "zlib_bytes": 2299892,
+      "parts": [
+        "assets/packed/map-01-31bc785ab53f.js",
+        "assets/packed/map-02-1b5c3077030b.js",
+        "assets/packed/map-03-aea4ee07406f.js",
+        "assets/packed/map-04-c1894373ac16.js",
+        "assets/packed/map-05-d15711e61de0.js",
+        "assets/packed/map-06-d27c23aff6c1.js",
+        "assets/packed/map-07-56e43f0ff8f9.js",
+        "assets/packed/map-08-3dcd29635cf1.js"
+      ],
+      "canonical_json_sha256": "22bfbbd79003c558edf49ee0af27f8d317b59809116c38c6d5dfbba49ed3cc2b",
+      "loaded_object_unchanged": "research unchanged; background rounded"
+    },
+    {
+      "name": "context",
+      "variable": "LOCAL_CONTEXT",
+      "decoder": "assets/local-context.js",
+      "raw_json_bytes": 5614092,
+      "zlib_bytes": 1449384,
+      "parts": [
+        "assets/packed/context-01-388ae2a2de66.js",
+        "assets/packed/context-02-318fb64533f2.js",
+        "assets/packed/context-03-55600ee7e338.js",
+        "assets/packed/context-04-111dd1c70aa1.js",
+        "assets/packed/context-05-dd099239382d.js",
+        "assets/packed/context-06-e15fc854bc06.js"
+      ],
+      "canonical_json_sha256": "7c6efabaf4b12856909c8d1dac34d14c6dbf6b1a86f1397ef72716fb14afcc10",
+      "loaded_object_unchanged": true
+    }
+  ]
+}
