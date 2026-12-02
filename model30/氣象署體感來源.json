@@ -1,0 +1,160 @@
+{
+  "version": "2026-12-02-cwa-at-station-v1",
+  "station": {
+    "id": "466920",
+    "name": "臺北",
+    "latitude": 25.037658,
+    "longitude": 121.514853,
+    "elevation_m": 6.3
+  },
+  "formula": "AT=1.04*T+0.2*e-0.65*V-2.7; e=RH/100*6.105*exp(17.27*T/(237.7+T))",
+  "formula_source": "https://climate.cwa.gov.tw/HighTemperature",
+  "formula_scope": "戶外通風、有遮蔽的參考環境；未納入路段遮蔭、輻射或局地風場。",
+  "time_basis": "Asia/Taipei，同七個研究日、最接近衛星過境的10:00小時紀錄，落差不超過30分鐘；非整日平均。",
+  "spatial_scope": "臺北站背景參考，非各道路實測、非30m氣溫反演，沒有空間內插或以LST代入。",
+  "limitations": [
+    "本地既有CWA/CODiS觀測經中興大學下載來源取得；原始品質旗標保留，未進行完整官方旗標認證。",
+    "測站儀器高度及行人層代表性未核實；測站風速不是路段行人高度風速。",
+    "平均體感為逐日完整T/RH/風速換算後再平均；缺值不補零。",
+    "七日不是連續日期、全年平均、即時天氣或歷年最高；不納入增綠排序。"
+  ],
+  "summary": {
+    "valid_days": 7,
+    "total_days": 7,
+    "mean_air_c": 33.0,
+    "mean_apparent_c": 35.5065319259832,
+    "max_sample_apparent_c": 37.25540824024438
+  },
+  "rows": [
+    {
+      "date": "2025-08-15",
+      "observed_at": "2025-08-15T10:00:00+08:00",
+      "overpass_at": "2025-08-15T10:20:53.632921+08:00",
+      "lag_minutes": 20.893882016666666,
+      "air_c": 33.1,
+      "rh_pct": 56.0,
+      "wind_ms": 3.9,
+      "apparent_c": 34.83400564533217,
+      "source_file": "CODiS_466920_2017-2025_hourly.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    },
+    {
+      "date": "2025-08-23",
+      "observed_at": "2025-08-23T10:00:00+08:00",
+      "overpass_at": "2025-08-23T10:20:52.387221+08:00",
+      "lag_minutes": 20.87312035,
+      "air_c": 32.9,
+      "rh_pct": 57.0,
+      "wind_ms": 1.1,
+      "apparent_c": 36.48279227384039,
+      "source_file": "CODiS_466920_2017-2025_hourly.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    },
+    {
+      "date": "2025-09-16",
+      "observed_at": "2025-09-16T10:00:00+08:00",
+      "overpass_at": "2025-09-16T10:21:02.294355+08:00",
+      "lag_minutes": 21.03823925,
+      "air_c": 33.7,
+      "rh_pct": 53.0,
+      "wind_ms": 4.0,
+      "apparent_c": 35.27267539997562,
+      "source_file": "CODiS_466920_2017-2025_hourly.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    },
+    {
+      "date": "2025-09-24",
+      "observed_at": "2025-09-24T10:00:00+08:00",
+      "overpass_at": "2025-09-24T10:21:03.502638+08:00",
+      "lag_minutes": 21.0583773,
+      "air_c": 33.4,
+      "rh_pct": 51.0,
+      "wind_ms": 3.9,
+      "apparent_c": 34.72895516355439,
+      "source_file": "CODiS_466920_2017-2025_hourly.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    },
+    {
+      "date": "2026-07-17",
+      "observed_at": "2026-07-17T10:00:00+08:00",
+      "overpass_at": "2026-07-17T10:20:26.792322+08:00",
+      "lag_minutes": 20.4465387,
+      "air_c": 33.0,
+      "rh_pct": 59.0,
+      "wind_ms": 2.7,
+      "apparent_c": 35.77920447147529,
+      "source_file": "CODiS_466920_20260601-20260930_hourly_raw.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    },
+    {
+      "date": "2026-08-02",
+      "observed_at": "2026-08-02T10:00:00+08:00",
+      "overpass_at": "2026-08-02T10:20:36.684328+08:00",
+      "lag_minutes": 20.611405466666668,
+      "air_c": 33.0,
+      "rh_pct": 64.0,
+      "wind_ms": 1.2,
+      "apparent_c": 37.25540824024438,
+      "source_file": "CODiS_466920_20260601-20260930_hourly_raw.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    },
+    {
+      "date": "2026-09-27",
+      "observed_at": "2026-09-27T10:00:00+08:00",
+      "overpass_at": "2026-09-27T10:20:48.730173+08:00",
+      "lag_minutes": 20.81216955,
+      "air_c": 31.9,
+      "rh_pct": 56.0,
+      "wind_ms": 2.4,
+      "apparent_c": 34.19268228746016,
+      "source_file": "CODiS_466920_20260601-20260930_hourly_raw.csv",
+      "source_flags": {
+        "AirTemperature.Instantaneousf": "",
+        "RelativeHumidity.Instantaneousf": "",
+        "WindSpeed.Meanf": ""
+      }
+    }
+  ],
+  "sources": [
+    {
+      "path": "CODiS_466920_2017-2025_hourly.csv",
+      "sha256": "fdc1708f862771952cb75efbd99a5e0536e6f952b1631ff90b064117e6432f26"
+    },
+    {
+      "path": "CODiS_466920_20260601-20260930_hourly_raw.csv",
+      "sha256": "d3ea37e38bb2856ea4b2dd276909b79f3754359e037bddb14551d047917b5bdc"
+    },
+    {
+      "path": "date_weather_pairing.csv",
+      "sha256": "91f2dfd589ce04cd72c752627adef96ca28111bd2df2b7b29eb773ea5476fb38"
+    },
+    {
+      "path": "station_metadata.csv",
+      "sha256": "82f9c77e5ccf674a3349bff61c6ddc25e7aa18283e78dbaad6f47ef4db37e3ec"
+    }
+  ]
+}
