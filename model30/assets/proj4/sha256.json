@@ -1,0 +1,10 @@
+{
+  "proj4.js": {
+    "url": "https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js",
+    "sha256": "9ecae61d88a976481c70d25069066205b10d541f098cdb69c02f3dd4dcac99cf"
+  },
+  "LICENSE": {
+    "url": "https://cdn.jsdelivr.net/npm/proj4@2.12.1/LICENSE.md",
+    "sha256": "d514fd8b286fc00a5c97a29f8a99b73f1a4053bbdd00c400aee5f24a1b6b301e"
+  }
+}

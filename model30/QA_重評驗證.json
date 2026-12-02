@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "baseline100_replayed": {
+    "grids": 26846,
+    "eligible": 10034,
+    "first_tier": 528,
+    "cutoff": 80.22502381392732,
+    "max_score_error": 2.842170943040401e-14
+  },
+  "independent_scalar_pixels": 132,
+  "max_score_difference": 0,
+  "native_ndvi_exact_overlap_replayed": true,
+  "full_csv_city_pixels": 298347,
+  "new_first_tier": 6015,
+  "new_first_tier_area_ha": 541.4110296675076,
+  "new_cutoff": 82.01115288171397,
+  "three_roads_independently_intersected": [
+    {
+      "id": "R0162",
+      "name": "吉林路",
+      "new_score": 94.81448166323027,
+      "old_score": 93.31702059820213,
+      "supported_m": 810.5431791896252,
+      "first_tier_pixels": 28
+    },
+    {
+      "id": "R0363",
+      "name": "延平北路三段",
+      "new_score": 98.73159581513642,
+      "old_score": 98.22000081432363,
+      "supported_m": 381.2291548769238,
+      "first_tier_pixels": 14
+    },
+    {
+      "id": "R0415",
+      "name": "延平北路六段",
+      "new_score": 100.0,
+      "old_score": 99.19369516382875,
+      "supported_m": 166.03960274148267,
+      "first_tier_pixels": 9
+    }
+  ],
+  "all_original_1584_road_geometries_and_scores_preserved": true,
+  "existing_website_files_unchanged": 59,
+  "source_hashes_unchanged": 12,
+  "frontend": {
+    "passed": true,
+    "independent_coordinate_queries": 132,
+    "decoded_payload_sha256": "a2f76e95ab920338b03821907bdbe7da1670a136a187e0038baa18a46785f040",
+    "first_tier_count": 6015,
+    "eligible_count": 110860,
+    "city_count": 298347,
+    "missing_not_zero": true,
+    "all_local_assets_present": true,
+    "jilin_reference_pixel": {
+      "row": 546,
+      "col": 238,
+      "index": 379162,
+      "id": "P30-0546-0238",
+      "score": 90.09,
+      "ndvi": 0.0211,
+      "ndvi_fraction": 1,
+      "mean": 50.07,
+      "frequency": 1,
+      "excess": 2,
+      "heat": 0.8584,
+      "gap": 1,
+      "parent_score": 75.58,
+      "area": 900.1,
+      "parent": 34512,
+      "count": 6,
+      "hot_count": 6,
+      "tier": 5,
+      "loo": 7,
+      "district": "中山區",
+      "parent_first": 0,
+      "day_0": 48.39,
+      "day_1": null,
+      "day_2": 49.88,
+      "day_3": 42.14,
+      "day_4": 53.21,
+      "day_5": 61.16,
+      "day_6": 45.65,
+      "longitude": 121.5302292550665,
+      "latitude": 25.06210355481223
+    }
+  },
+  "browser": {
+    "desktop": "道路R0162新94.8／舊93.3；P30-0546-0238新90.1／舊75.6；搜尋、空結果、重設、道路／像元CSV實際下載通過",
+    "mobile": "390×844，圖層切換、透明度、原528格邊界、獨立詳情欄、黃色小人控制與頁內Googleiframe通過",
+    "download_csv_utf8_bom": true,
+    "console_errors": 0,
+    "file_protocol": "未重新執行file://瀏覽器測試；本地classicJS／PNG無fetch及模組。",
+    "additional_checks": "缺值P30-0012-0350、三道路、拖曳小人同步Googleiframe與直接點地圖道路均通過。"
+  }
+}

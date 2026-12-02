@@ -1,0 +1,12 @@
+{
+  "city_pixels": 298347,
+  "eligible_pixels": 110860,
+  "frequent_hot_pixels": 30073,
+  "first_tier_pixels": 6015,
+  "first_tier_area_ha": 541.4110296675069,
+  "first_tier_cutoff": 82.01115288171397,
+  "retained_parent_first_tier_pixels": 4298,
+  "first_tier_all_7_deletions": 4552,
+  "roads_with_30m_first_tier": 1337,
+  "fixed_road_corridors": 1584
+}

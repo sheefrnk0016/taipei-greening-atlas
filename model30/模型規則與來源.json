@@ -1,0 +1,99 @@
+{
+  "version": "2026-12-02-30m-frozen-observed-70-30",
+  "formula": "100*(0.7*F*(0.5+0.5*clip(E/E95,0,1))+0.3*clip((NDVI75-NDVI)/(NDVI75-NDVI10),0,1))",
+  "weights": {
+    "heat": 0.7,
+    "greenness": 0.3
+  },
+  "calibration_policy": "Frozen original model E95/NDVI10/NDVI75 and original same-date urban observed q80, not retrained or optimized on 30m outcomes. New first-tier cutoff is area-weighted q80 among eligible frequent-hot 30m cells.",
+  "calibration": {
+    "event_excess_p95_c": 2.794832833333333,
+    "NDVI_q10": 0.0679753,
+    "NDVI_q75": 0.41072133
+  },
+  "daily_hot_thresholds_c": [
+    46.497635,
+    49.59786,
+    49.268185,
+    39.245476,
+    50.72148,
+    58.197845,
+    44.491787
+  ],
+  "ndvi": "Same frozen2025Sentinel2JAS10m composite. Exact rectangle overlap in nativeUTM to30m; valid area>=70%; three monthly medians required at native10m.",
+  "context": "Elevation<=50m,slope<=5deg,WorldCover2021water_fraction<0.5 inherited from original100m containing cell. These are NOT new30m terrain/water measurements.",
+  "heat": "Same 7 QA-filtered native30m daily stack used in separate mean overlay; each30m center inherits original100m daily qualification.>=4valid dates and both2025/2026. No mean-only score substitution.",
+  "area": "City-center30m cohort; cell geometries and city clipping transformed toEPSG3826; clipped area weights. Raster NDVI overlap computed in its sourceUTM CRS.",
+  "roads": "Fixed existing1584corridors; new score length-weighted over new first-tier30m intersections. No-support score null, notzero. Not an all-city new-road discovery, ownership rescreen or construction approval.",
+  "leave_one_date_out": "Fixed model calibration, eligibility>=4dates spanningbothyears; first-tier q80 recalculated per deletion. Not identical to original397 stability metric which recalibrates constants.",
+  "limitations": "30m delivered pixels; Landsat8/9 native thermal100m. Spatial application/sensitivity, not separately validated model, independent30m thermometry, air temperature, cooling forecast or causality.",
+  "baseline_replayed": {
+    "grids": 26846,
+    "eligible": 10034,
+    "first_tier": 528,
+    "cutoff": 80.22502381392732,
+    "max_score_error": 2.842170943040401e-14
+  },
+  "summary": {
+    "city_pixels": 298347,
+    "eligible_pixels": 110860,
+    "frequent_hot_pixels": 30073,
+    "first_tier_pixels": 6015,
+    "first_tier_area_ha": 541.4110296675069,
+    "first_tier_cutoff": 82.01115288171397,
+    "retained_parent_first_tier_pixels": 4298,
+    "first_tier_all_7_deletions": 4552,
+    "roads_with_30m_first_tier": 1337,
+    "fixed_road_corridors": 1584
+  },
+  "source_hashes": [
+    {
+      "file": "discussion_20261104/greening_priority_model_v1/priority_model.json",
+      "sha256": "396588eadf5432cbe48609a1a8c4e92cbb149ea38b1197692618f08baafb5adf"
+    },
+    {
+      "file": "discussion_20261104/greening_priority_model_v1/observed_heat_arrays.npz",
+      "sha256": "8a198b9f6dd8f34cc5cf5620eea6194f27468ef2941cf1e507b5dae9a6f21d84"
+    },
+    {
+      "file": "discussion_20261104/greening_priority_model_v1/100m_grid_priority_scores.csv.gz",
+      "sha256": "2ca4ddb892ecfd811947cb5ca6ce7c6e3fc647b938408fa8a086935077c2a553"
+    },
+    {
+      "file": "taipei_present_state_20261103/sentinel_JAS_series/composites_native/annual_2025.npz",
+      "sha256": "9a2c6036d7ab6ea4eb0160e0521c2861e0e66d812ee5e29eabf5410d33ba6f9a"
+    },
+    {
+      "file": "taipei_present_state_20261103/sentinel_JAS_series/fixed_native_crop.json",
+      "sha256": "2c6d0edb0a02943a53db7145b154336fa2b98debc394b380449767cae1d3a1b4"
+    },
+    {
+      "file": "taipei_present_state_20261103/sentinel_JAS_series/composites_native/annual_2025_audit.json",
+      "sha256": "b6e52ded5b13db6aa388a122991a2f25db62535dbb4d235309ca922a9e07f969"
+    },
+    {
+      "file": "park_boundaries_20261028/park_source_layers.gpkg",
+      "sha256": "6bc80a1296c363614e04758e80f9817e2b7af707423a5c64faae26dcb075db02"
+    },
+    {
+      "file": "70比30與LightGBM_20261127/綠化排序.gpkg",
+      "sha256": "1bb61dccbf785fd2f1a6cf92c91ac44acfa2d54af7ac509e0c73d872b170dad9"
+    },
+    {
+      "file": "output/臺北增綠建議互動網頁_20261201/source/30公尺平均地表溫度來源.json",
+      "sha256": "2b26a28ec9ff403b9a6df0a3ed5bda79910bbb0e23241f1ec65388cd3c56860f"
+    },
+    {
+      "file": "tmp/heat30_20261202/native_calculation.npz",
+      "sha256": "7458fa2f587d06b9fe4cd4159099418d1f01f46fbdc93158519974d967e4332a"
+    },
+    {
+      "file": "output/臺北增綠建議互動網頁_20261201/assets/data.js",
+      "sha256": "e8f38bc94ee42c9d4bc10ec32e8c997112bc00e31497d91dd77eeecee58063a9"
+    },
+    {
+      "file": "output/臺北增綠建議互動網頁_20261201/assets/local-context.js",
+      "sha256": "9cd899be2d0de3711ce4b4e0e820cf29aec7b97953c55dd6f903183fae828e16"
+    }
+  ]
+}
