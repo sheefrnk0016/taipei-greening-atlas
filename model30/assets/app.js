@@ -15,7 +15,8 @@
  const baseRoads=L.geoJSON(B.roads,{pane:'background',interactive:false,style:{color:'#c4cdc6',weight:1,opacity:.65}}).addTo(map);
  const baseline=L.geoJSON(B.baseline_grids,{pane:'original',interactive:false,style:{color:'#476797',weight:1.3,dashArray:'4 3',fillOpacity:0}});
  const villages=L.geoJSON(window.MODEL30_VILLAGES,{pane:'boundaries',interactive:false,style:{color:'#a4b195',weight:.7,dashArray:'3 3',fillOpacity:0}});
- const home=()=>map.fitBounds(districts.getBounds(),{padding:[18,18]});home();
+ const districtFocus=L.geoJSON(null,{pane:'original',interactive:false,style:{color:'#27694e',weight:2.5,dashArray:'6 4',fillOpacity:0}}).addTo(map);
+ const home=()=>map.fitBounds(districts.getBounds(),{padding:[18,18],animate:false});home();
  let planningImage=null,heatImage=null;const legendColors=['#e6eedc','#d2e4bc','#b9d39b','#76a15c','#245e41'];
  function color(v){return v===null?'#a4aaa7':v<60?legendColors[0]:v<75?legendColors[1]:v<85?legendColors[2]:v<95?legendColors[3]:legendColors[4];}
  const key=(colors,labels)=>`<div class="color-key">${colors.map((c,i)=>`<i style="background:${c}"></i><span>${labels[i]}</span>`).join('')}</div>`;
@@ -55,32 +56,45 @@
  const allGroups=[...groups].map(([key,features])=>({key,features,name:features[0].properties.name}));
  const pixelCache=new Map();function at(i){if(!pixelCache.has(i))pixelCache.set(i,C.at(i));return pixelCache.get(i);}
  for(const d of M.district_names){const o=document.createElement('option');o.value=d;o.textContent=d;$('district').append(o);}
- $('summary').innerHTML=`<div><strong>${n(M.summary.first_tier_pixels,0)}</strong><small>30m第一級像元</small></div><div><strong>${n(M.summary.first_tier_area_ha,1)}</strong><small>第一級面積 · ha</small></div>`;
+ $('summary').innerHTML=`<div><strong>${n(M.summary.first_tier_pixels,0)}</strong><small>全市優先像元</small></div><div><strong>${n(M.summary.first_tier_area_ha,1)}</strong><small>全市面積 · ha</small></div>`;
  function filteredRoads(){
-  const query=$('search').value.trim().toLowerCase(),district=$('district').value,min=Number($('minimum').value),scope=$('scope').value;
-  return allGroups.map(g=>{let features=g.features.filter(f=>{const p=f.properties;return (!district||p.districts.includes(district))&&(!query||p.name.toLowerCase().includes(query)||p.id.toLowerCase().includes(query))&&(scope==='all'||scope==='eligible'?scope==='all'||p.eligible_m>0:p.score30!==null)&&(min===0||p.score30!==null&&p.score30>=min);});
+  const query=$('search').value.trim().toLowerCase(),district=$('district').value,min=Number($('minimum').value);
+  return allGroups.map(g=>{let features=g.features.filter(f=>{const p=f.properties;return (!district||p.districts.includes(district))&&(!query||p.name.toLowerCase().includes(query)||p.id.toLowerCase().includes(query))&&(p.score30!==null||p.id.toLowerCase()===query||p.name.toLowerCase()===query)&&(min===0||p.score30!==null&&p.score30>=min);});
    const ranked=features.filter(f=>f.properties.score30!==null);const score=ranked.length?Math.max(...ranked.map(f=>f.properties.score30)):null;return {...g,features,score};}).filter(g=>g.features.length).sort((a,b)=>(b.score??-1)-(a.score??-1)||a.name.localeCompare(b.name,'zh-TW'));
  }
  function filteredPixels(){
-  const query=$('search').value.trim().toUpperCase(),district=$('district').value,min=Number($('minimum').value),scope=$('scope').value;
+  const query=$('search').value.trim().toUpperCase(),district=$('district').value,min=Number($('minimum').value);
   const exact=/^P30-(\d{4})-(\d{4})$/.exec(query);let candidates;
   if(exact){const p=C.get(+exact[1],+exact[2]);candidates=p?[p]:[];}
-  else candidates=(scope==='first'?C.first:scope==='all'?C.city:C.eligible).map(C.brief);
-  return candidates.filter(p=>(!district||p.district===district)&&(!query||p.id.includes(query)||String(p.parent).includes(query))&&(min===0||p.score!==null&&p.score>=min)&&(exact?scope==='all'||(scope==='eligible'?p.tier>=3:p.tier===5):true)).sort((a,b)=>(b.score??-1)-(a.score??-1)||a.index-b.index);
+  else candidates=C.first.map(C.brief);
+  return candidates.filter(p=>(!district||p.district===district)&&(!query||p.id.includes(query)||String(p.parent).includes(query))&&(min===0||p.score!==null&&p.score>=min)).sort((a,b)=>(b.score??-1)-(a.score??-1)||a.index-b.index);
  }
- function filter(){state.limit=50;state.filtered=state.type==='roads'?filteredRoads():filteredPixels();renderResults();}
+ function filter(){
+  state.limit=50;state.filtered=state.type==='roads'?filteredRoads():filteredPixels();renderResults();
+  const district=$('district').value;
+  const features=state.type==='roads'?state.filtered.flatMap(g=>g.features):B.corridors.features.filter(f=>!district||f.properties.districts.includes(district));
+  roads.clearLayers();roads.addData({type:'FeatureCollection',features});
+  if(state.selection?.type==='road'&&!features.some(f=>f.properties.id===state.selection.item.properties.id))closeDetails();
+ }
+ function focusDistrict(){
+  closeDetails();map.invalidateSize();districtFocus.eachLayer(layer=>layer.unbindTooltip());districtFocus.unbindTooltip();districtFocus.clearLayers();const name=$('district').value;
+  if(!name){home();return;}
+  const feature=B.districts.features.find(f=>f.properties.name===name);if(!feature)return;
+  districtFocus.addData(feature);districtFocus.eachLayer(layer=>layer.bindTooltip(esc(name),{permanent:true,direction:'center',className:'district-focus-label'}).openTooltip());
+  map.fitBounds(districtFocus.getBounds(),{padding:[28,28],maxZoom:15,animate:false});
+ }
  function renderResults(){
   const road=state.type==='roads';$('count').textContent=`${n(state.filtered.length,0)}${road?'個路名':'個像元'}`;
   $('minValue').textContent=+$('minimum').value?$('minimum').value:'不限';
-  $('listNote').textContent=road?'既有1,584條路廊依30m第一級支持長度重評；同路名整併，無新依據不當0。':'像元編號與原100m grid_id分開。精確查詢無法評分像元時，請選「含資料不足」。';
-  $('results').innerHTML=state.filtered.length?state.filtered.slice(0,state.limit).map((r,i)=>road?`<button class="result-card" role="listitem" data-result="${i}" aria-label="${esc(r.name)}，${r.features.length}個區段"><div><strong>${esc(r.name)}</strong><small>${r.features.length>1?r.features.length+'個區段':esc(r.features[0].properties.id)} · ${esc([...new Set(r.features.flatMap(f=>f.properties.districts))].join('／'))}</small><small>${r.features.length>1?'所含區段最高新分數':'30m第一級依據均分'}</small></div><span class="score">${n(r.score)}</span></button>`:`<button class="result-card" role="listitem" data-result="${i}" aria-label="${r.id}"><div><strong>${r.id}</strong><small>${esc(r.district)} · 有效${r.count}/7日</small><small>原100m #${r.parent} · ${r.tier===5?'第一級':r.score===null?'資料不足／未納入':'可評分'}</small></div><span class="score">${n(r.score)}</span></button>`).join(''):'<p class="empty">沒有符合條件的結果。可降低最低分數、改顯示範圍或重設篩選。</p>';
+  $('listNote').textContent=road?'清單與綠色道路依目前搜尋、地區及最低分數同步篩選。':'平時列出優先建議；輸入完整像元編號可直接查看未入選或資料不足的位置。';
+  $('results').innerHTML=state.filtered.length?state.filtered.slice(0,state.limit).map((r,i)=>road?`<button class="result-card" role="listitem" data-result="${i}" aria-label="${esc(r.name)}，${r.features.length}個區段"><div><strong>${esc(r.name)}</strong><small>${r.features.length>1?r.features.length+'個區段':esc(r.features[0].properties.id)} · ${esc([...new Set(r.features.flatMap(f=>f.properties.districts))].join('／'))}</small><small>${r.features.length>1?'所含區段最高新分數':'30m第一級依據均分'}</small></div><span class="score">${n(r.score)}</span></button>`:`<button class="result-card" role="listitem" data-result="${i}" aria-label="${r.id}"><div><strong>${r.id}</strong><small>${esc(r.district)} · 有效${r.count}/7日</small><small>原100m #${r.parent} · ${r.tier===5?'第一級':r.score===null?'資料不足／未納入':'可評分'}</small></div><span class="score">${n(r.score)}</span></button>`).join(''):'<p class="empty">沒有符合條件的建議。可清除搜尋、降低最低分數或重設篩選。</p>';
   $('more').hidden=state.filtered.length<=state.limit;$('downloadBtn').disabled=!state.filtered.length;
  }
- function setType(type){state.type=type;$('showPixels').checked=type==='pixels';displayPlanning();$('roadTab').setAttribute('aria-selected',String(type==='roads'));$('pixelTab').setAttribute('aria-selected',String(type==='pixels'));filter();}
+ function setType(type){closeDetails();state.type=type;$('showPixels').checked=type==='pixels';displayPlanning();$('roadTab').setAttribute('aria-selected',String(type==='roads'));$('pixelTab').setAttribute('aria-selected',String(type==='pixels'));filter();}
  $('roadTab').onclick=()=>setType('roads');$('pixelTab').onclick=()=>setType('pixels');
  for(const id of ['search','minimum'])$(id).addEventListener('input',filter);
- for(const id of ['district','scope'])$(id).onchange=filter;
- $('reset').onclick=()=>{$('search').value='';$('district').value='';$('scope').value='first';$('minimum').value='0';filter();};
+ $('district').onchange=()=>{filter();focusDistrict();};
+ $('reset').onclick=()=>{$('search').value='';$('district').value='';$('minimum').value='0';filter();focusDistrict();};
  $('more').onclick=()=>{state.limit+=50;renderResults();};
  $('results').onclick=e=>{const el=e.target.closest('[data-result]');if(!el)return;const r=state.filtered[Number(el.dataset.result)];if(state.type==='pixels')selectPoint(C.at(r.index),true);else if(r.features.length===1)selectRoad(r.features[0],true);else selectGroup(r);};
  function openDetails(title){$('details').hidden=false;$('details').scrollTop=0;$('detailTitle').textContent=title;$('googleBox').hidden=true;$('googleFrame').innerHTML='';updateHeatReadout();setTimeout(()=>map.invalidateSize(),0);}
@@ -108,7 +122,8 @@
  $('detailBody').onclick=e=>{const road=e.target.closest('[data-road]');if(road){selectRoad(B.corridors.features.find(f=>f.properties.id===road.dataset.road),true);return;}if(e.target.closest('[data-street]'))openGoogle();if(e.target.closest('[data-sample]'))selectPoint(C.lookup(...state.point),true,state.point);};
  function openGoogle(){if(!state.point)return;$('googleBox').hidden=false;const [lat,lng]=state.point,url=new URL('https://maps.google.com/maps');if(state.google==='street'){url.searchParams.set('layer','c');url.searchParams.set('cbll',`${lat},${lng}`);url.searchParams.set('cbp','12,0,0,0,0');url.searchParams.set('output','svembed');}else{url.searchParams.set('q',`${lat},${lng}`);url.searchParams.set('z','18');url.searchParams.set('output','embed');}const frame=document.createElement('iframe');frame.title='Google頁內街景與地圖';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';frame.src=url.toString();$('googleFrame').replaceChildren(frame);}
  $('streetMode').onclick=()=>{state.google='street';openGoogle();};$('mapMode').onclick=()=>{state.google='map';openGoogle();};$('closeGoogle').onclick=()=>{$('googleFrame').innerHTML='';$('googleBox').hidden=true;};
- $('closeDetail').onclick=()=>{$('details').hidden=true;$('googleFrame').innerHTML='';state.selection=null;selectionLayer.clearLayers();if(personMarker){map.removeLayer(personMarker);personMarker=null;}setTimeout(()=>map.invalidateSize(),0);};
+ function closeDetails(){$('details').hidden=true;$('googleFrame').innerHTML='';state.selection=null;state.point=null;selectionLayer.clearLayers();if(personMarker){map.removeLayer(personMarker);personMarker=null;}setTimeout(()=>map.invalidateSize(),0);}
+ $('closeDetail').onclick=closeDetails;
  map.on('click',e=>{const p=C.lookup(e.latlng.lat,e.latlng.lng);selectPoint(p,false,[e.latlng.lat,e.latlng.lng]);if(state.armed){arm(false);openGoogle();}});
  function arm(value){state.armed=value;$('person').setAttribute('aria-pressed',String(value));$('hint').hidden=!value;}
  let drag=null,ignoreClick=false;
@@ -116,7 +131,7 @@
  $('person').addEventListener('pointermove',e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;arm(true);}});
  $('person').addEventListener('pointerup',e=>{if(!drag)return;if(drag.moved){const r=$('map').getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const ll=map.containerPointToLatLng([e.clientX-r.left,e.clientY-r.top]);selectPoint(C.lookup(ll.lat,ll.lng),false,[ll.lat,ll.lng]);openGoogle();}arm(false);ignoreClick=true;}drag=null;});
  $('person').onclick=()=>{if(ignoreClick){ignoreClick=false;return;}arm(!state.armed);};document.addEventListener('keydown',e=>{if(e.key==='Escape'){arm(false);$('layers').hidden=true;$('layersBtn').setAttribute('aria-expanded','false');}});
- $('layersBtn').onclick=()=>{$('layers').hidden=!$('layers').hidden;$('layersBtn').setAttribute('aria-expanded',String(!$('layers').hidden));};$('home').onclick=home;
+ $('layersBtn').onclick=()=>{$('layers').hidden=!$('layers').hidden;$('layersBtn').setAttribute('aria-expanded',String(!$('layers').hidden));};$('home').onclick=()=>{$('district').value='';filter();focusDistrict();};
  for(const id of ['showPlanning','showRoads','showPixels','planningScope'])$(id).onchange=displayPlanning;
  $('planningOpacity').oninput=()=>{$('planningOpacityValue').textContent=$('planningOpacity').value+'%';if(planningImage)planningImage.setOpacity(Number($('planningOpacity').value)/100);};
  for(const id of ['layerHeat','heatResolution'])$(id).onchange=displayHeat;

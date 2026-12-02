@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope_dropdown_removed": true,
+  "district_selector": "看哪一區",
+  "district_focus": "選中山區132個路名，文山區114個路名；區界及標籤顯示，重設1098個路名並解除區界",
+  "road_filters_linked_to_map": true,
+  "direct_missing_pixel_query": "P30-0012-0350可直接查資料不足，無需先切選單",
+  "filtered_csv": {
+    "district": "文山區",
+    "road_segments": 135,
+    "all_rows_match_district": true,
+    "utf8_bom": true
+  },
+  "mobile": "390×844，地區選單354px，無水平溢出",
+  "javascript_errors": 0,
+  "original_website_files_unchanged": 59,
+  "score_geometry_files_unchanged": 37
+}
