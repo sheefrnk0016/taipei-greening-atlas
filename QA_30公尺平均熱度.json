@@ -1,0 +1,98 @@
+{
+  "independent_raw_validation": {
+    "passed": true,
+    "full_payload_and_tiff_pixels": 641950,
+    "source_assets_hash_checked": 63,
+    "independent_raw_pixel_samples": 201,
+    "scalar_daily_qa_and_mean_replay": true,
+    "point_in_city_independent_check": true,
+    "max_quantization_difference_c": 0.005001220703121589,
+    "summary": {
+      "city_pixels": 298347,
+      "valid_pixels": 294924,
+      "missing_pixels": 3423,
+      "valid_days_histogram": {
+        "0": 3423,
+        "1": 242,
+        "2": 6252,
+        "3": 30211,
+        "4": 44611,
+        "5": 40813,
+        "6": 88554,
+        "7": 84241
+      }
+    },
+    "roads": [
+      {
+        "id": "R0162",
+        "name": "吉林路",
+        "latitude": 25.06219390439234,
+        "longitude": 121.53030150685382,
+        "row": 546,
+        "col": 238,
+        "mean_c": 50.07388687133789,
+        "valid_days": 6
+      },
+      {
+        "id": "R0363",
+        "name": "延平北路三段",
+        "latitude": 25.066893343955062,
+        "longitude": 121.51098489696753,
+        "row": 528,
+        "col": 173,
+        "mean_c": 52.65938949584961,
+        "valid_days": 5
+      },
+      {
+        "id": "R0415",
+        "name": "延平北路六段",
+        "latitude": 25.08733406513234,
+        "longitude": 121.50912133865349,
+        "row": 452,
+        "col": 168,
+        "mean_c": 53.25606155395508,
+        "valid_days": 6
+      }
+    ],
+    "note": "Scalar sample replay independent of builder. Full-array packed/TIFF/count conservation also checked.30m product, native thermal100m."
+  },
+  "frontend_lookup_validation": {
+    "passed": true,
+    "independent_point_queries": 201,
+    "payload_sha256": "9bd8e66441c317fec693c9908f71528515ee6cde6ae896e7986cfc083a24e9d1",
+    "missing_values_preserved": true,
+    "local_scripts_exist": true,
+    "roads": [
+      {
+        "id": "R0162",
+        "name": "吉林路",
+        "mean_c": 50.07,
+        "valid_days": 6,
+        "row": 546,
+        "col": 238
+      },
+      {
+        "id": "R0363",
+        "name": "延平北路三段",
+        "mean_c": 52.66,
+        "valid_days": 5,
+        "row": 528,
+        "col": 173
+      },
+      {
+        "id": "R0415",
+        "name": "延平北路六段",
+        "mean_c": 53.26,
+        "valid_days": 6,
+        "row": 452,
+        "col": 168
+      }
+    ]
+  },
+  "browser_local": {
+    "desktop": "30m/100m切換、吉林路選點均溫50.1°C/50.6°C、綠線點選、熱圖顯示正常",
+    "mobile": "390×844切換30/100m、透明度、開關均正常；測後重設視窗",
+    "console_errors": 0
+  },
+  "file_protocol": "本次沒有重新執行file://瀏覽器測試；新增圖資均為本地一般腳本及PNG，沒有fetch或模組。"
+}

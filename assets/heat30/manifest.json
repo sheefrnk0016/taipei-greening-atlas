@@ -1,0 +1,59 @@
+{
+  "version": "2026-12-02-original-product-30m-mean",
+  "crs": "EPSG:32651",
+  "transform": [
+    30.0,
+    0.0,
+    344595.0,
+    0.0,
+    -30.0,
+    2789025.0
+  ],
+  "width": 694,
+  "height": 925,
+  "dates": [
+    "2025-08-15",
+    "2025-08-23",
+    "2025-09-16",
+    "2025-09-24",
+    "2026-07-17",
+    "2026-08-02",
+    "2026-09-27"
+  ],
+  "summary": {
+    "city_pixels": 298347,
+    "valid_pixels": 294924,
+    "missing_pixels": 3423,
+    "valid_days_histogram": {
+      "0": 3423,
+      "1": 242,
+      "2": 6252,
+      "3": 30211,
+      "4": 44611,
+      "5": 40813,
+      "6": 88554,
+      "7": 84241
+    }
+  },
+  "image_bounds": [
+    [
+      24.958936185978047,
+      121.45745472389538
+    ],
+    [
+      25.21140431131729,
+      121.66667516522654
+    ]
+  ],
+  "image_path": "assets/heat30/mean30.png",
+  "payload_sha256": "9bd8e66441c317fec693c9908f71528515ee6cde6ae896e7986cfc083a24e9d1",
+  "parts": [
+    "assets/heat30/pixels-01-e4e53bc12940.js",
+    "assets/heat30/pixels-02-1a1d1789732c.js",
+    "assets/heat30/pixels-03-ecf5473c6bc9.js"
+  ],
+  "native_thermal_resolution_m": 100,
+  "product_pixel_size_m": 30,
+  "qa_note": "Same seven dates; native pixel QA plus original100m per-date support at each pixel center. Missing not zero.",
+  "display_note": "Native30m mean; map image projected toWebMercator with nearest-neighbor, no smoothing."
+}

@@ -8,7 +8,7 @@
   <title>臺北增綠建議｜離線互動地圖</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/style.css?v=20261202-compact">
+  <link rel="stylesheet" href="assets/style.css?v=20261202-30m">
   <script defer src="assets/leaflet/leaflet.js"></script>
   <script defer src="assets/pako/pako_inflate.min.js"></script>
   <script defer src="assets/packed/map-01-31bc785ab53f.js"></script>
@@ -31,8 +31,13 @@
   <script defer src="assets/local-context.js?v=20261202-packed"></script>
   <script defer src="assets/context-core.js"></script>
   <script defer src="assets/road-groups.js"></script>
+  <script defer src="assets/heat30/pixels-01-e4e53bc12940.js"></script>
+  <script defer src="assets/heat30/pixels-02-1a1d1789732c.js"></script>
+  <script defer src="assets/heat30/pixels-03-ecf5473c6bc9.js"></script>
+  <script defer src="assets/heat30/data.js"></script>
+  <script defer src="assets/heat30-core.js"></script>
   <script defer src="assets/heat-layer.js"></script>
-  <script defer src="assets/app.js?v=20261202-meanheat"></script>
+  <script defer src="assets/app.js?v=20261202-30m"></script>
 </head>
 <body>
   <header class="header">
@@ -62,13 +67,13 @@
       <div id="map" role="region" aria-label="臺北市增綠建議地圖"></div><div id="loadingNotice" class="map-loading" role="status">載入地圖與公園資料…</div>
       <div class="map-banner"><span class="banner-symbol" aria-hidden="true">＋</span><div><strong id="bannerTitle">先看熱，再看綠。</strong><span id="bannerSub">熱度 70% ＋ 缺綠 30% · 2026.11.27 研究版</span></div></div>
       <div class="map-tools"><button class="map-tool" id="homeButton" title="回到全市" aria-label="回到全市"><svg viewBox="0 0 22 22"><path d="M3 8V3h5m6 0h5v5M3 14v5h5m6 0h5v-5M7 11h8m-4-4v8"/></svg></button><button class="map-tool" id="layersButton" aria-expanded="false" aria-controls="layersPanel" title="背景圖層" aria-label="背景圖層"><svg viewBox="0 0 22 22"><path d="m2 8 9-5 9 5-9 5-9-5Zm1 5 8 4 8-4M3 17l8 4 8-4"/></svg></button></div>
-      <div class="layers-panel" id="layersPanel" hidden><strong>地圖圖層</strong><label><input type="checkbox" id="layerHeat">平均地表溫度<span>7日研究觀測</span></label><div class="heat-layer-settings"><label for="heatOpacity">熱度不透明度 <output id="heatOpacityValue">65%</output></label><input id="heatOpacity" type="range" min="20" max="90" value="65" step="5" aria-label="熱度不透明度"><p id="heatCoverage"></p></div><label><input type="checkbox" id="layerParks" checked>公園名錄點<span>放大直接看名稱</span></label><label><input type="checkbox" id="layerDistricts" checked>行政區界</label><label><input type="checkbox" id="layerVillages">里界<span>放大後顯示</span></label><label><input type="checkbox" id="layerRoads" checked>道路<span>放大後顯示更多</span></label><label><input type="checkbox" id="layerRivers" checked>河川</label><p>底圖已隨網頁封裝，無需網路。</p></div>
+      <div class="layers-panel" id="layersPanel" hidden><strong>地圖圖層</strong><label><input type="checkbox" id="layerHeat">平均地表溫度<span>30m／100m</span></label><div class="heat-layer-settings"><label for="heatResolution">熱圖尺度</label><select id="heatResolution" aria-label="熱圖尺度"><option value="100">100公尺研究網格</option><option value="30">30公尺產品像元</option></select><label for="heatOpacity">熱度不透明度 <output id="heatOpacityValue">65%</output></label><input id="heatOpacity" type="range" min="20" max="90" value="65" step="5" aria-label="熱度不透明度"><p id="heatCoverage"></p></div><label><input type="checkbox" id="layerParks" checked>公園名錄點<span>放大直接看名稱</span></label><label><input type="checkbox" id="layerDistricts" checked>行政區界</label><label><input type="checkbox" id="layerVillages">里界<span>放大後顯示</span></label><label><input type="checkbox" id="layerRoads" checked>道路<span>放大後顯示更多</span></label><label><input type="checkbox" id="layerRivers" checked>河川</label><p>底圖已隨網頁封裝，無需網路。</p></div>
       <div class="street-control" id="streetControl"><button id="streetPerson" class="street-person" aria-label="拖曳黃色小人選位置，查看內嵌街景與周邊資訊" aria-pressed="false" title="拖曳黃色小人選位置，查看街景、公園與歷史高熱"><svg viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></button><span>拖小人看這裡<small>街景・公園・歷史高熱</small></span></div>
       <div id="streetDragGhost" class="street-drag-ghost" aria-hidden="true" hidden><svg viewBox="0 0 32 40"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></div>
       <div id="streetHint" class="street-hint" role="status" hidden>將小人放到想看街景的道路上；Esc取消</div>
 
       <div class="map-legend" id="legend"><strong>增綠優先分數</strong><div class="legend-ramp"><span></span><span></span><span></span></div><div class="legend-labels"><span>80–85</span><span>85–95</span><span>95–100</span></div><p id="legendNote">僅顯示第一級網格</p><div class="park-legend-key"><i></i>公園名錄點 · 放大看名稱</div></div>
-      <div id="heatLegend" class="heat-legend" hidden aria-label="平均地表溫度圖例"><strong>平均地表溫度 · °C</strong><span>2025–2026 · 7個研究觀測日</span><div class="heat-color-key"><i style="background:#4575b4"></i><b>&lt;30</b><i style="background:#91bfdb"></i><b>30–35</b><i style="background:#e0f3f8"></i><b>35–40</b><i style="background:#fee090"></i><b>40–45</b><i style="background:#fdae61"></i><b>45–50</b><i style="background:#f46d43"></i><b>50–55</b><i style="background:#a50026"></i><b>≥55</b><i style="background:#9ca3af"></i><b>資料不足</b></div><p>各格有效觀測平均 · 100m網格<br>非氣溫；有效日數可能不同</p></div>
+      <div id="heatLegend" class="heat-legend" hidden aria-label="平均地表溫度圖例"><strong>平均地表溫度 · °C</strong><span>2025–2026 · 7個研究觀測日</span><div class="heat-color-key"><i style="background:#4575b4"></i><b>&lt;30</b><i style="background:#91bfdb"></i><b>30–35</b><i style="background:#e0f3f8"></i><b>35–40</b><i style="background:#fee090"></i><b>40–45</b><i style="background:#fdae61"></i><b>45–50</b><i style="background:#f46d43"></i><b>50–55</b><i style="background:#a50026"></i><b>≥55</b><i style="background:#9ca3af"></i><b>資料不足</b></div><p><span id="heatResolutionNote">100m研究網格</span><br>有效觀測平均；非氣溫<br>有效日數可能不同</p></div>
       <div class="map-context" id="mapContext">點選網格，展開研究依據</div>
       <section id="detailPanel" class="detail-panel" hidden aria-label="地點詳情"><button class="close-button" id="closeDetail" aria-label="關閉地點詳情">×</button><div id="detailContent"></div></section>
       <div class="toast" role="status" id="toast" hidden></div>

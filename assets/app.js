@@ -113,22 +113,33 @@
   map.getPane('surfaceHeat').style.zIndex='225';
   map.getPane('surfaceHeat').style.pointerEvents='none';
   const heatCore=LOCAL&&contextCore?window.TAIPEI_HEAT_LAYER.create(LOCAL,contextCore):null;
-  let heatEnabled=false,heatOpacity=.65,heatTimer;
+  const heat30Core=window.HEAT30_META&&window.HEAT30_BYTES&&window.TAIPEI_HEAT30_CORE?window.TAIPEI_HEAT30_CORE.create(window.HEAT30_META,window.HEAT30_BYTES,window.proj4):null;
+  let heatEnabled=false,heatOpacity=.65,heatTimer,heatResolution='100';
   const heatLayer=L.geoJSON(null,{pane:'surfaceHeat',interactive:false,style:f=>({stroke:false,fillColor:window.TAIPEI_HEAT_LAYER.color(f.properties.mean_c),fillOpacity:heatOpacity})});
+  const heat30Image=heat30Core?L.imageOverlay(heat30Core.meta.image_path,heat30Core.meta.image_bounds,{pane:'surfaceHeat',interactive:false,opacity:heatOpacity,className:'heat30-product-image'}):null;
   function renderSurfaceHeat(){
     heatLayer.clearLayers();
+    const fine=heatResolution==='30';
     $('heatLegend').hidden=!heatEnabled;
     document.querySelector('.map-area').classList.toggle('heat-open',heatEnabled);
-    if(!heatEnabled||!heatCore)return;
+    $('heatResolutionNote').textContent=fine?'30m產品像元 · 熱紅外原生100m':'100m研究網格';
+    const stats=fine?heat30Core?.meta.summary:heatCore?.summary;
+    $('heatCoverage').textContent=stats?(fine?`${n(stats.valid_pixels,0)}像元有觀測 · ${n(stats.missing_pixels,0)}像元資料不足`:`${n(stats.valid,0)}格有觀測 · ${n(stats.missing,0)}格資料不足`):'資料不足';
+    if(heat30Image&&(!heatEnabled||!fine)&&map.hasLayer(heat30Image))map.removeLayer(heat30Image);
+    if(!heatEnabled)return;
+    if(fine){if(heat30Image&&!map.hasLayer(heat30Image))heat30Image.addTo(map);return;}
+    if(!heatCore)return;
     if(!map.hasLayer(heatLayer))heatLayer.addTo(map);
     const b=map.getBounds().pad(.05);
     heatLayer.addData({type:'FeatureCollection',features:heatCore.visible(b.getWest(),b.getSouth(),b.getEast(),b.getNorth())});
   }
   $('layerHeat').disabled=!heatCore;
+  if(!heat30Core)$('heatResolution').querySelector('option[value="30"]').disabled=true;
   $('layerHeat').addEventListener('change',()=>{heatEnabled=$('layerHeat').checked;renderSurfaceHeat();if(selectedLocation)renderPointContext();});
-  $('heatOpacity').addEventListener('input',()=>{heatOpacity=Number($('heatOpacity').value)/100;$('heatOpacityValue').textContent=$('heatOpacity').value+'%';heatLayer.setStyle({fillOpacity:heatOpacity});});
+  $('heatResolution').addEventListener('change',()=>{heatResolution=$('heatResolution').value;renderSurfaceHeat();if(selectedLocation)renderPointContext();});
+  $('heatOpacity').addEventListener('input',()=>{heatOpacity=Number($('heatOpacity').value)/100;$('heatOpacityValue').textContent=$('heatOpacity').value+'%';heatLayer.setStyle({fillOpacity:heatOpacity});if(heat30Image)heat30Image.setOpacity(heatOpacity);});
   map.on('moveend zoomend',()=>{clearTimeout(heatTimer);heatTimer=setTimeout(renderSurfaceHeat,60);});
-  if(heatCore){const stats=heatCore.summary;$('heatCoverage').textContent=`${n(stats.valid,0)}格有觀測 · ${n(stats.missing,0)}格資料不足`;}
+  renderSurfaceHeat();
 
   const mainLayer = L.geoJSON(null, {
     pane: 'recommendations', renderer: recommendationRenderer,
@@ -466,8 +477,8 @@
     const records=h?h.records.map(r=>`<tr><td>${esc(r.date)}</td><td>${r.lst_c===null?'資料不足':n(r.lst_c,1)}</td><td>${r.hot===null?'缺測':r.hot?'高熱':'未達q80'}</td></tr>`).join(''):'';
     const heatHTML=h?`<h4>歷史地表高熱</h4><p>${esc(h.scope_label)}：${h.valid_count}/${h.total_dates}日有有效觀測，其中${h.hot_count}日達當日都市q80高熱門檻。</p><p class="context-note">${esc(h.note)}</p><div class="history-table-wrap"><table><caption>選點所在100m網格；地表溫度非氣溫</caption><thead><tr><th>日期</th><th>地表°C</th><th>當日狀態</th></tr></thead><tbody>${records}</tbody></table></div><p class="context-note">高熱門檻依當日都市參考分布的面積加權第80百分位。可用觀測最高僅為表列日期的最大值，不是歷年極端最高溫；缺測不當作0或低溫。</p>`:'<h4>歷史地表高熱</h4><p class="context-empty">沒有可對應的研究網格，不將附近格子的溫度當作此處溫度。</p>';
     const researchHTML=g?`<h4>增綠研究依據</h4><div class="metric-grid">${metric('70／30優先分數',n(g.score_70_30,1))}${metric('第一級網格',g.eligible?(g.first_tier?'入選':'未入選'):'資料或條件未通過')}${metric('七日有效觀測',n(g.research_valid_days,0),'日')}${metric('七日高熱頻率',g.research_valid_days?pct(g.research_hot_frequency,100):'資料不足')}${metric('NDVI 2025',n(g.NDVI_2025,3))}${metric('逐日剔除入選',n(g.loo_selected,0),'次')}</div><p class="context-note">研究版本2026-11-27。分數為觀測熱度70%＋缺綠30%；未入選不代表沒有增綠需求。NDVI不是可用人行寬度；分數不是預測降溫效果。</p><p class="context-note">${esc(LOCAL.meta.temperature_note)}</p>`:'<h4>增綠研究依據</h4><p class="context-empty">此處沒有對應研究網格；不由最近的第一級網格外推分數。</p>';
-    const heatMean=g&&heatCore?heatCore.get(g.grid_id):null;
-    const meanHTML=heatEnabled&&g?`<div class="point-heat-mean"><span>圖層：七日平均地表溫度</span><strong>${heatMean?.mean_c===null||!heatMean?'資料不足':n(heatMean.mean_c,1)+'°C'}</strong><small>有效 ${heatMean?.valid_days||0} / 7 日 · 2025–2026研究觀測</small></div>`:'';
+    const heatMean=heatResolution==='30'?heat30Core?.lookup(selectedLocation.lat,selectedLocation.lng):(g&&heatCore?heatCore.get(g.grid_id):null);
+    const meanHTML=heatEnabled?`<div class="point-heat-mean"><span>圖層：${heatResolution==='30'?'30公尺產品像元':'100公尺研究網格'}平均地表溫度</span><strong>${heatMean?.mean_c===null||!heatMean?'資料不足':n(heatMean.mean_c,1)+'°C'}</strong><small>有效 ${heatMean?.valid_days||0} / 7 日 · 2025–2026研究觀測</small>${heatResolution==='30'?'<small>熱紅外原生解析度100m；研究分數仍屬100m網格。</small>':''}</div>`:'';
     $('pointContext').innerHTML=`<h3>${esc(title)}</h3>${meanHTML}${metrics}<p class="context-note context-temperature-label">${h?esc(h.scope_label):'歷史觀測資料不足'} · 日間衛星地表溫度，非即時氣溫</p><div class="context-tabs" role="tablist" aria-label="選點資訊">${[['parks','附近公園'],['heat','歷史高熱'],['research','研究依據']].map(([id,label])=>`<button type="button" role="tab" data-context-tab="${id}" aria-selected="${contextTab===id}">${label}</button>`).join('')}</div><div class="context-tab-body" role="tabpanel">${contextTab==='parks'?parkHTML:contextTab==='heat'?heatHTML:researchHTML}</div>`;
     L.circle(selectedLocation,{pane:'selection',radius:contextRadius,color:'#438463',weight:1,dashArray:'4 5',fillOpacity:.025,interactive:false}).addTo(contextFootprint);
     const footprint=contextCore.gridGeometry(g);
@@ -608,12 +619,14 @@
   if(M.road_assessment)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路條件：有資料才評估</h3><p>${esc(M.road_assessment.road_width_note)}</p><p>${esc(M.road_assessment.direction_note)}</p><p>${esc(M.road_assessment.structure_note)}</p><p>${esc(M.road_assessment.matching_note)}</p><p>${esc(M.road_assessment.sidewalk_note)}</p><p>${esc(M.road_assessment.marked_note)}</p><p>${esc(M.road_assessment.legal_note)}</p><p>人行道資源更新：${esc(M.road_assessment.sidewalk_resource_update)}。路廊顯示的是圖資初配及條件式建議，不表示已核定車道重整、停車移除、種植數量或工程範圍。</p>`);
   if(LOCAL)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>選點周邊：公園與歷史地表高熱</h3><p>${esc(LOCAL.meta.park_snapshot)}；共606個公園名錄點。${esc(LOCAL.meta.park_distance_note)}資料來源：<a href="${esc(LOCAL.meta.park_source_url)}" target="_blank" rel="noopener noreferrer">臺北市公園基本資料</a>。</p><p>${esc(LOCAL.meta.history_note)}${esc(LOCAL.meta.nonurban_note)}</p><p>${esc(LOCAL.meta.temperature_note)}${esc(LOCAL.meta.high_heat_note)}原始100m網格逐日觀測及日期QA表隨研究保存；未用最近格子的觀測外推到無資料選點。</p>`);
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>平均地表溫度圖層</h3><p>以2025–2026年七個研究觀測日的有效Landsat日間地表溫度，逐100m網格取算術平均，各日等權。缺值排除，全部缺測顯示灰色；各格有效日數可能不同。不是年均、完整夏季均溫或氣溫，也不納入增綠排序。</p><p>觀測日：${LOCAL.research_dates.map(esc).join('、')}。逐日封裝值精度0.01°C，選點平均顯示0.1°C；來源 observed_heat_arrays.npz，沿用本頁研究網格及市界裁切範圍。</p>`);
+  $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>30公尺產品平均熱度</h3><p>由同七景Landsat Collection 2 Level-2 ST_B10的原始30m交付像元重新計算，沒有把100m結果切小。以場景metadata換算°C；沿用原研究的逐日100m有效範圍，於30m像元中心套用，並逐像元排除雲、陰影、雪、飽和、距雲不足1km、缺少有效熱品質及不合格反射率／光譜指標。有效日等權平均，全缺為灰色，市界外透明。有效日數可能不同，兩種尺度的空間彙整與邊界支持不同，不把差值當作實際增暖。</p><p>Landsat 8／9熱紅外原生解析度為100m，30m為交付產品像元大小，不代表獨立30m測溫。地圖影像只以最近鄰投影到Web Mercator，未平滑；選點讀取原UTM30m像元。100m研究排序與528格、79組候選維持原值。</p><p>來源：${window.HEAT30_META?.dates.join('、')||'資料不足'}；<a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands" target="_blank" rel="noopener noreferrer">USGS品質旗標</a>。</p>`);
   $('sourceButton').addEventListener('click', () => $('sourceDialog').showModal());
   $('closeSource').addEventListener('click', () => $('sourceDialog').close());
   $('sourceDialog').addEventListener('click', event => { if (event.target === $('sourceDialog')) { const r = $('sourceDialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('sourceDialog').close(); } });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('sourceDialog').open) { closeDetail(); $('layersPanel').hidden = true; $('layersButton').setAttribute('aria-expanded', 'false'); } });
   window.addEventListener('resize', () => map.invalidateSize());
   renderResults();
+  if(new URLSearchParams(window.location.search).get('heat')==='30'&&heat30Core){heatResolution='30';heatEnabled=true;$('heatResolution').value='30';$('layerHeat').checked=true;renderSurfaceHeat();}
   $('loadingNotice').hidden=true;
   // Read-only diagnostics used by the accompanying acceptance checks.
   window.TaipeiMapDiagnostics = () => ({ type: state.type, count: state.filtered.length, selected: state.selected, leaflet: L.version, bounds: map.getBounds().toBBoxString(), zoom: map.getZoom(), backgroundRoadCount: roadLayer.getLayers().length, villageBoundariesVisible: map.hasLayer(villageLayer), dataVersion: M.version });
