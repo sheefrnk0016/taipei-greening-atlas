@@ -1,0 +1,34 @@
+{
+  "summary": {
+    "total": 26846,
+    "valid": 26669,
+    "missing": 177
+  },
+  "dates": [
+    "2025-08-15",
+    "2025-08-23",
+    "2025-09-16",
+    "2025-09-24",
+    "2026-07-17",
+    "2026-08-02",
+    "2026-09-27"
+  ],
+  "sample": {
+    "id": "34513",
+    "x": 303550,
+    "y": 2772750,
+    "mean_c": 50.61000000000001,
+    "valid_days": 6
+  },
+  "full_grid_checks": 26846,
+  "missing_zero_and_geometry": "passed",
+  "passed": true,
+  "formula": "各格七個指定觀測日中有效Landsat日間地表溫度的算術平均；各日等權，缺值排除，全缺為null。不是年均、完整夏季均溫或氣溫。",
+  "source_file": "observed_heat_arrays.npz",
+  "source_sha256": "8a198b9f6dd8f34cc5cf5620eea6194f27468ef2941cf1e507b5dae9a6f21d84",
+  "source_reconciliation": "26846格有效日數與原始NPZ逐格一致",
+  "max_mean_difference_from_unrounded_source_c": 0.004775000000002194,
+  "precision_note": "網頁逐日封裝值精度0.01°C；平均圖層取此值計算，詳情顯示0.1°C。",
+  "geometry": "沿用EPSG3826的100m格與市界裁切後轉經緯度，沒有內插補值。",
+  "library_reference": "https://leafletjs.com/reference-1.9.4.html#canvas-tolerance"
+}
