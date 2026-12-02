@@ -12,6 +12,8 @@
   const D = window.TAIPEI_DATA;
   const M = D.meta;
   const SV = window.STREET_OBSERVATIONS || { routes: {} };
+  const LOCAL=window.LOCAL_CONTEXT;
+  const contextCore=LOCAL&&window.proj4&&window.TAIPEI_CONTEXT_CORE?window.TAIPEI_CONTEXT_CORE.create(LOCAL,window.proj4):null;
   const state = { type: 'corridors', selected: null, filtered: [], layerPrefs: { districts: true, villages: false, roads: true, rivers: true } };
   let streetMode = false;
   const isValue = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
@@ -198,7 +200,7 @@
     const gridButtons=p.grid_ids.map(id=>`<button type="button" class="corridor-chip" data-grid-id="${esc(id)}">#${esc(id)}</button>`).join('');
     const candidateButtons=p.candidate_ids.map(id=>`<button type="button" class="corridor-chip" data-candidate-id="${esc(id)}">${esc(id)}</button>`).join('');
     return `<div class="detail-head"><div class="detail-kicker">相連道路路廊 · ${esc(p.corridor_id)}</div><h2>${esc(p.road_name)}</h2><div class="detail-loc">${esc(p.district)} · ${esc(p.road_kind)}<br>${p.source_edge_count}個原始路段串接，依實際路網節點連通</div><div class="detail-score"><div><strong class="score-number">${scoreFmt(p.score)}</strong><span class="score-denom">沿線依據均分</span></div><span>完整路口間路段</span></div></div>
-    <div class="detail-body"><div class="detail-street"><a class="button street-detail-link" href="${esc(streetURL(p.latitude,p.longitude))}" target="_blank" rel="noopener noreferrer">在 Google 看這段道路</a><button class="text-button street-inline-detail" data-lat="${p.latitude}" data-lng="${p.longitude}" type="button">在Google小視窗查看此位置</button><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>以實際道路線上的參考點開啟附近影像，需連網；仍須核對拍攝日期與現地狀況。</p></div>
+    <div class="detail-body"><div class="detail-street"><button class="button street-detail-link street-inline-detail" data-lat="${p.latitude}" data-lng="${p.longitude}" type="button">在頁面內看街景與周邊</button><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>以實際道路線上的參考點開啟附近影像，需連網；仍須核對拍攝日期與現地狀況。</p></div>
     <div class="metric-grid">${metric('整段路廊長度',n(p.length_m,0),'m')}${metric('有網格支持的沿線',pct(p.supported_fraction,100))}${metric('支持網格',n(p.grid_count,0),'格')}${metric('可接續的路廊',n(neighbors.length,0),'條')}</div>
     ${streetObservationsHTML(p)}
     ${roadAssessmentHTML(p)}
@@ -214,7 +216,7 @@
     const v=SV.routes[p.corridor_id];
     if(!v)return '<section class="street-review unreviewed"><h3>街景道路判讀</h3><p>此路廊尚未逐點判讀街景；行車方向、車道、停車及人行道現況保留未知。可先開啟Google街景查核。</p></section>';
     const facts=[['行車方向',v.direction_summary],['車道配置',v.lane_summary],['停車與停靠',v.parking_summary],['人行空間',v.sidewalk_summary]];
-    return `<section class="street-review"><h3>已看街景，怎麼規劃？</h3><div class="street-review-tag">${v.samples.length}個觀測點 · 人工影像初判 · 2026-12-01查核</div><p>${esc(v.summary)}</p><p class="street-review-limit">拍攝年月 ${esc([...new Set(v.samples.map(s=>s.image_date))].sort().join('、'))}；不是即時現況，也未查完整條路廊。淨寬不從透視照片量測。</p><dl class="condition-facts">${facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><h4>依可見條件提出的規劃方向</h4><ul class="check-list">${v.planning.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><details class="street-review-records"><summary>逐點查看證據與原街景（${v.samples.length}處）</summary>${v.samples.map(s=>`<article><h4>${esc(s.title)}</h4><span>${esc(s.observation_id)} · 拍攝 ${esc(s.image_date)}</span><dl>${[['方向',s.direction],['車道',s.lanes],['停車',s.parking],['人行道',s.sidewalk],['判讀限制',s.limits]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><a href="${esc(s.source_url)}" target="_blank" rel="noopener noreferrer">回看這個Google街景位置</a></article>`).join('')}</details><button type="button" class="button conditions-export" data-export-observations="${esc(p.corridor_id)}">下載街景判讀紀錄</button><p class="compare-note">僅6處有效觀測點、3條路廊有紀錄；其餘1,581條未查。Google街景以官方連結呈現，沒有離線影像副本；連結失效或影像變更時須重新核對。</p></section>`;
+    return `<section class="street-review"><h3>已看街景，怎麼規劃？</h3><div class="street-review-tag">${v.samples.length}個觀測點 · 人工影像初判 · 2026-12-01查核</div><p>${esc(v.summary)}</p><p class="street-review-limit">拍攝年月 ${esc([...new Set(v.samples.map(s=>s.image_date))].sort().join('、'))}；不是即時現況，也未查完整條路廊。淨寬不從透視照片量測。</p><dl class="condition-facts">${facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><h4>依可見條件提出的規劃方向</h4><ul class="check-list">${v.planning.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><details class="street-review-records"><summary>逐點查看證據與原街景（${v.samples.length}處）</summary>${v.samples.map(s=>`<article><h4>${esc(s.title)}</h4><span>${esc(s.observation_id)} · 拍攝 ${esc(s.image_date)}</span><dl>${[['方向',s.direction],['車道',s.lanes],['停車',s.parking],['人行道',s.sidewalk],['判讀限制',s.limits]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><button class="text-button street-observed-inline" data-lat="${s.latitude}" data-lng="${s.longitude}" data-pano="${esc(s.pano_id)}" type="button">在本頁回看這個街景</button></article>`).join('')}</details><button type="button" class="button conditions-export" data-export-observations="${esc(p.corridor_id)}">下載街景判讀紀錄</button><p class="compare-note">僅6處有效觀測點、3條路廊有紀錄；其餘1,581條未查。Google街景直接嵌入本頁，沒有離線影像副本；影像位置或日期變更時須重新核對。</p></section>`;
   }
   function downloadObservations(id){
     const v=SV.routes[id];if(!v)return;
@@ -267,6 +269,7 @@
     document.querySelectorAll('.result-row.selected').forEach(el => el.classList.remove('selected'));
   }
   function selectFeature(id, zoom = true) {
+    if(!$('streetCard').hidden)closeLocationPanel();
     const feature = state.filtered.find(f => key(f) === String(id));
     if (!feature) return;
     state.selected = String(id);
@@ -309,11 +312,12 @@
         <h3>${bulletIcon}道路會勘建議</h3><div class="advice"><p>新版優先分數至少90分，且與對應機關管理市有地交集至少90%，符合本研究優先會勘門檻。</p><p>先由道路管理單位逐段確認空間條件，再決定是否適合增綠及實施範圍。</p></div><h3>會勘時逐項核對</h3><ul class="check-list"><li>無障礙動線、人行淨寬與行人通行需求。</li><li>地下管線、可用根域與植栽養護條件。</li><li>地籍、現況用途與管理權責。</li><li>鄰近既有樹木、出入口及交叉口視距。</li></ul><h3>篩選對應機關</h3><div class="manager-text">${esc(p.expected_manager)}</div><p>比例為候選投影與宗地的面積交集，不能解讀為已核可種植比例。市有地認定與本研究雙來源權屬規則一致；現況仍須查證。</p>
         <h3>LightGBM 比較資訊</h3><div class="compare-block"><div class="compare-row"><span>與配對觀測第一級網格交集</span><strong>${pct(p.matched_obs_fraction, 100)}</strong></div><div class="compare-row"><span>與模型第一級網格交集</span><strong>${pct(p.matched_model_fraction, 100)}</strong></div><p class="compare-note">這是候選投影與配對比較網格的空間交集比例，不是模型可信度、成功機率或預期降溫效果；沒有參與會勘候選主排序。</p></div>`;
     }
-    const street = `<div class="detail-street"><a class="button street-detail-link" href="${esc(streetURL(p.latitude, p.longitude))}" target="_blank" rel="noopener noreferrer">在 Google 看附近街景</a><button class="text-button street-inline-detail" data-lat="${p.latitude}" data-lng="${p.longitude}" type="button">在Google小視窗查看此位置</button><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>街景需連網，於新分頁開啟。位置以本候選中心點查詢附近影像；影像位置及拍攝日期依 Google 顯示。</p></div>`;
+    const street = `<div class="detail-street"><button class="button street-detail-link street-inline-detail" data-lat="${p.latitude}" data-lng="${p.longitude}" type="button">在頁面內看街景與周邊</button><button class="text-button street-pick-detail" type="button">在地圖另外放置小人</button><p>街景需連網，直接在本頁顯示。位置以本候選中心點查詢附近影像；影像位置及拍攝日期依 Google 顯示。</p></div>`;
     return head + `<div class="detail-body">${street}${body}<p class="detail-note">${esc(M.centroid_note)}${grid ? ' 地表溫度不等於近地面氣溫；七日觀測不代表全年。' : ' ' + esc(M.candidate_note)}</p><div class="coords">中心點 ${n(p.latitude, 6)}, ${n(p.longitude, 6)}</div><p class="compare-note">資料版本：2026-11-27 · 僅供規劃參考</p></div>`;
   }
 
   function reset() {
+    if(!$('streetCard').hidden)closeLocationPanel();
     $('searchInput').value = ''; $('districtSelect').value = ''; $('scoreRange').value = '0'; $('stabilitySelect').value = '0';
     $('routeKind').value='';$('assessmentSelect').value='';closeDetail(); renderResults(); $('resultList').scrollTop = 0; home();
   }
@@ -350,6 +354,8 @@
   map.getPane('streetLocation').style.zIndex = '405';
   map.getPane('streetLocation').style.pointerEvents = 'none';
   const streetMarker = L.layerGroup().addTo(map);
+  const contextParks=L.layerGroup().addTo(map),contextFootprint=L.layerGroup().addTo(map);
+  let selectedLocation=null,googleView='street',contextRadius=500,contextTab='parks',contextResult=null,selectedPano=null;
   const personButton = $('streetPerson');
   const ghost = $('streetDragGhost');
   let pointerDrag = null, suppressPersonClick = false;
@@ -360,22 +366,49 @@
     $('streetHint').hidden = !enabled;
     if (enabled) { closeDetail(); $('layersPanel').hidden = true; $('layersButton').setAttribute('aria-expanded', 'false'); }
   }
-  function showStreetLocation(latlng) {
-    setStreetMode(false);
+  function updateGoogleView(){
+    if(!selectedLocation)return;
+    const {lat,lng}=selectedLocation,url=new URL('https://maps.google.com/maps');
+    if(googleView==='street'){
+      url.searchParams.set('layer','c');url.searchParams.set('cbll',`${lat.toFixed(7)},${lng.toFixed(7)}`);
+      url.searchParams.set('cbp','12,0,0,0,0');url.searchParams.set('output','svembed');
+      if(selectedPano)url.searchParams.set('panoid',selectedPano);
+    }else{
+      url.searchParams.set('q',`${lat.toFixed(7)},${lng.toFixed(7)}`);url.searchParams.set('z','18');url.searchParams.set('output','embed');
+    }
+    url.searchParams.set('hl','zh-TW');$('googleMiniFrame').src=url.href;
+    $('googleStreetMode').setAttribute('aria-pressed',String(googleView==='street'));
+    $('googleMapMode').setAttribute('aria-pressed',String(googleView==='map'));
+  }
+  function renderPointContext(){
+    contextParks.clearLayers();contextFootprint.clearLayers();
+    if(!selectedLocation)return;
+    if(!contextCore){$('pointContext').innerHTML='<p>周邊資料尚未完整載入，請重新整理。</p>';return;}
+    contextResult=contextCore.lookup(selectedLocation.lat,selectedLocation.lng,contextRadius);
+    const c=contextResult,g=c.grid,h=c.history,peak=h?.peak;
+    const title=g?`${g.district} · 100m網格 #${g.grid_id}`:'此處不在已封裝的臺北研究網格內';
+    const metrics=`<div class="point-summary"><div><span>${contextRadius}m內公園名錄點</span><strong>${c.parks.length}<small>處</small></strong></div><div><span>有效地表觀測最高</span><strong>${peak?n(peak.lst_c,1):'資料不足'}${peak?'<small>°C</small>':''}</strong><small>${peak?esc(peak.date):'沒有有效觀測'}</small></div></div>`;
+    const parkCard=(park)=>`<article class="nearby-park"><div><strong>${esc(park.name)}</strong><span>約${n(park.distance_m,0)}m · 名錄點直線距離</span></div><p>${esc(park.location||'位置說明資料不足')}</p><small>${esc(park.district)} · ${esc(park.manager||'管理單位資料不足')}</small><button type="button" data-focus-park="${esc(park.id)}">定位並查看</button></article>`;
+    const parkHTML=`<div class="context-section-heading"><h4>附近公園</h4><label>範圍 <select id="contextRadius" aria-label="附近公園搜尋範圍">${[300,500,1000].map(r=>`<option value="${r}" ${r===contextRadius?'selected':''}>${r}公尺</option>`).join('')}</select></label></div><p class="context-note">以選點為中心搜尋名錄點，距離不是步行路線或入口距離；沒有名錄點不代表沒有公園。</p>${c.parks.length?c.parks.slice(0,6).map(parkCard).join('')+(c.parks.length>6?`<details class="context-more-parks"><summary>查看另外${c.parks.length-6}處公園</summary>${c.parks.slice(6).map(parkCard).join('')}</details>`:''):'<p class="context-empty">範圍內沒有匹配到公園名錄點，可擴大至1公里查詢。</p>'}<p class="context-note">${esc(LOCAL.meta.park_snapshot)}。<a href="${esc(LOCAL.meta.park_source_url)}" target="_blank" rel="noopener noreferrer">公園資料來源</a></p>`;
+    const records=h?h.records.map(r=>`<tr><td>${esc(r.date)}</td><td>${r.lst_c===null?'資料不足':n(r.lst_c,1)}</td><td>${r.hot===null?'缺測':r.hot?'高熱':'未達q80'}</td></tr>`).join(''):'';
+    const heatHTML=h?`<h4>歷史地表高熱</h4><p>${esc(h.scope_label)}：${h.valid_count}/${h.total_dates}日有有效觀測，其中${h.hot_count}日達當日都市q80高熱門檻。</p><p class="context-note">${esc(h.note)}</p><div class="history-table-wrap"><table><caption>選點所在100m網格；地表溫度非氣溫</caption><thead><tr><th>日期</th><th>地表°C</th><th>當日狀態</th></tr></thead><tbody>${records}</tbody></table></div><p class="context-note">高熱門檻依當日都市參考分布的面積加權第80百分位。可用觀測最高僅為表列日期的最大值，不是歷年極端最高溫；缺測不當作0或低溫。</p>`:'<h4>歷史地表高熱</h4><p class="context-empty">沒有可對應的研究網格，不將附近格子的溫度當作此處溫度。</p>';
+    const researchHTML=g?`<h4>增綠研究依據</h4><div class="metric-grid">${metric('70／30優先分數',n(g.score_70_30,1))}${metric('第一級網格',g.eligible?(g.first_tier?'入選':'未入選'):'資料或條件未通過')}${metric('七日有效觀測',n(g.research_valid_days,0),'日')}${metric('七日高熱頻率',g.research_valid_days?pct(g.research_hot_frequency,100):'資料不足')}${metric('NDVI 2025',n(g.NDVI_2025,3))}${metric('逐日剔除入選',n(g.loo_selected,0),'次')}</div><p class="context-note">研究版本2026-11-27。分數為觀測熱度70%＋缺綠30%；未入選不代表沒有增綠需求。NDVI不是可用人行寬度；分數不是預測降溫效果。</p><p class="context-note">${esc(LOCAL.meta.temperature_note)}</p>`:'<h4>增綠研究依據</h4><p class="context-empty">此處沒有對應研究網格；不由最近的第一級網格外推分數。</p>';
+    $('pointContext').innerHTML=`<h3>${esc(title)}</h3>${metrics}<p class="context-note context-temperature-label">${h?esc(h.scope_label):'歷史觀測資料不足'} · 日間衛星地表溫度，非即時氣溫</p><div class="context-tabs" role="tablist" aria-label="選點資訊">${[['parks','附近公園'],['heat','歷史高熱'],['research','研究依據']].map(([id,label])=>`<button type="button" role="tab" data-context-tab="${id}" aria-selected="${contextTab===id}">${label}</button>`).join('')}</div><div class="context-tab-body" role="tabpanel">${contextTab==='parks'?parkHTML:contextTab==='heat'?heatHTML:researchHTML}</div>`;
+    L.circle(selectedLocation,{radius:contextRadius,color:'#438463',weight:1,dashArray:'4 5',fillOpacity:.025,interactive:false}).addTo(contextFootprint);
+    const footprint=contextCore.gridGeometry(g);
+    if(footprint)L.geoJSON(footprint,{interactive:false,style:{color:'#d29927',weight:1.8,fillOpacity:.06}}).addTo(contextFootprint);
+    c.parks.forEach(p=>L.circleMarker([p.latitude,p.longitude],{radius:5,color:'#fff',weight:1.5,fillColor:'#35835b',fillOpacity:1}).bindTooltip(`${p.name} · 名錄點約${n(p.distance_m,0)}m`).on('click',()=>showStreetLocation(L.latLng(p.latitude,p.longitude))).addTo(contextParks));
+  }
+  function showStreetLocation(latlng,pano=null){
+    setStreetMode(false);closeDetail();selectedLocation=L.latLng(latlng.lat,latlng.lng);selectedPano=pano;if(pano)googleView='street';
     streetMarker.clearLayers();
-    const icon = L.divIcon({ className: 'street-location-pin', html: personButton.innerHTML, iconSize: [30, 40], iconAnchor: [15, 37] });
-    L.marker(latlng, { pane: 'streetLocation', icon, interactive: false, keyboard: false }).addTo(streetMarker);
-    $('streetCoords').textContent = `${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
-    $('streetOpenLink').href = streetURL(latlng.lat, latlng.lng);
-    $('streetMapLink').href = streetURL(latlng.lat, latlng.lng, false);
-    const embedded = new URL('https://maps.google.com/maps');
-    embedded.searchParams.set('q', `${latlng.lat.toFixed(7)},${latlng.lng.toFixed(7)}`);
-    embedded.searchParams.set('z', '18');embedded.searchParams.set('hl', 'zh-TW');embedded.searchParams.set('output', 'embed');
-    $('googleMiniFrame').src = embedded.href;
-    $('googleMiniFrameWrap').hidden = false;
-    $('toggleGoogleMini').setAttribute('aria-expanded', 'true');$('toggleGoogleMini').textContent = '收合地圖';
-    $('streetCard').hidden = false;
-    $('streetCard').closest('.map-area').classList.add('google-mini-open');
+    const icon=L.divIcon({className:'street-location-pin',html:personButton.innerHTML,iconSize:[30,40],iconAnchor:[15,37]});
+    L.marker(latlng,{pane:'streetLocation',icon,interactive:false,keyboard:false}).addTo(streetMarker);
+    $('streetCoords').textContent=`${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`;
+    $('streetCard').hidden=false;document.querySelector('.workspace').classList.add('location-open');
+    $('googleMiniFrameWrap').hidden=false;$('toggleGoogleMini').setAttribute('aria-expanded','true');$('toggleGoogleMini').textContent='收合影像';
+    updateGoogleView();renderPointContext();
+    requestAnimationFrame(()=>{map.invalidateSize({pan:false});map.panTo(latlng,{animate:false});});
   }
   function dropLatLng(clientX, clientY) {
     const rect = $('map').getBoundingClientRect();
@@ -401,12 +434,11 @@
     if (!pointerDrag.moved && Math.hypot(event.clientX - pointerDrag.startX, event.clientY - pointerDrag.startY) < 7) return;
     pointerDrag.moved = true;
     closeDetail();
-    $('streetCard').hidden = true;
     ghost.hidden = false;
     ghost.style.left = event.clientX + 'px'; ghost.style.top = event.clientY + 'px';
     document.body.classList.add('street-dragging');
     $('streetHint').hidden = false;
-    $('streetHint').textContent = '放開小人，同步更新 Google 地圖小視窗';
+    $('streetHint').textContent = '放開黃色小人，查看內嵌街景與周邊資訊';
     event.preventDefault();
   });
   personButton.addEventListener('pointerup', event => {
@@ -425,22 +457,32 @@
   personButton.addEventListener('lostpointercapture', () => { if (pointerDrag) { finishDrag(); setStreetMode(false); } });
   personButton.addEventListener('click', () => {
     if (suppressPersonClick) return;
-    $('streetHint').textContent = '點一下地圖道路，同步 Google 地圖小視窗；Esc取消';
+    $('streetHint').textContent = '點一下地圖道路，查看街景、公園與歷史高熱；Esc取消';
     setStreetMode(!streetMode);
   });
   map.on('click', event => { if (streetMode) showStreetLocation(event.latlng); });
-  $('closeStreetCard').addEventListener('click', () => {
-    $('streetCard').hidden = true;streetMarker.clearLayers();$('googleMiniFrame').removeAttribute('src');
-    $('streetCard').closest('.map-area').classList.remove('google-mini-open');
-  });
+  function closeLocationPanel(){
+    $('streetCard').hidden=true;streetMarker.clearLayers();contextParks.clearLayers();contextFootprint.clearLayers();$('googleMiniFrame').removeAttribute('src');selectedLocation=null;contextResult=null;
+    document.querySelector('.workspace').classList.remove('location-open');map.invalidateSize({pan:false});
+  }
+  $('closeStreetCard').addEventListener('click',closeLocationPanel);
   $('toggleGoogleMini').addEventListener('click',()=>{
-    const hidden = !$('googleMiniFrameWrap').hidden;$('googleMiniFrameWrap').hidden=hidden;
-    $('toggleGoogleMini').setAttribute('aria-expanded',String(!hidden));$('toggleGoogleMini').textContent=hidden?'展開地圖':'收合地圖';
+    const hidden=!$('googleMiniFrameWrap').hidden;$('googleMiniFrameWrap').hidden=hidden;
+    $('toggleGoogleMini').setAttribute('aria-expanded',String(!hidden));$('toggleGoogleMini').textContent=hidden?'展開影像':'收合影像';
   });
+  $('googleStreetMode').addEventListener('click',()=>{googleView='street';updateGoogleView();});
+  $('googleMapMode').addEventListener('click',()=>{googleView='map';updateGoogleView();});
+  $('backToPickedMap').addEventListener('click',()=>{$('map').scrollIntoView({block:'start',behavior:'instant'});if(selectedLocation)map.panTo(selectedLocation,{animate:false});});
+  $('pointContext').addEventListener('click',event=>{
+    const tab=event.target.closest('[data-context-tab]');if(tab){contextTab=tab.dataset.contextTab;renderPointContext();return;}
+    const park=event.target.closest('[data-focus-park]');if(park){const p=contextCore?.getPark(park.dataset.focusPark);if(p)showStreetLocation(L.latLng(p.latitude,p.longitude));return;}
+  });
+  $('pointContext').addEventListener('change',event=>{if(event.target.id==='contextRadius'){contextRadius=Number(event.target.value);renderPointContext();}});
   $('detailContent').addEventListener('click', event => {
+    const observed=event.target.closest('.street-observed-inline');if(observed){showStreetLocation(L.latLng(Number(observed.dataset.lat),Number(observed.dataset.lng)),observed.dataset.pano);return;}
     const inline = event.target.closest('.street-inline-detail');
     if(inline){closeDetail();showStreetLocation(L.latLng(Number(inline.dataset.lat),Number(inline.dataset.lng)));return;}
-    if (event.target.closest('.street-pick-detail')) { $('streetHint').textContent = '點一下地圖道路，同步 Google 地圖小視窗；Esc取消'; setStreetMode(true); if (innerWidth <= 760) $('map').scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    if (event.target.closest('.street-pick-detail')) { $('streetHint').textContent = '點一下地圖道路，查看街景、公園與歷史高熱；Esc取消'; setStreetMode(true); if (innerWidth <= 760) $('map').scrollIntoView({ block: 'start', behavior: 'instant' }); }
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') { finishDrag(); setStreetMode(false); } });
   for (const [id, name, layer] of [['layerDistricts', 'districts', districtLayer], ['layerVillages', 'villages', villageLayer], ['layerRoads', 'roads', roadLayer], ['layerRivers', 'rivers', waterLayer]]) {
@@ -486,9 +528,10 @@
   let toastTimer;
   function toast(text) { clearTimeout(toastTimer); $('toast').textContent = text; $('toast').hidden = false; toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3200); }
 
-  $('sourceContent').innerHTML = `<h3>這張地圖能回答什麼？</h3><p>哪些街區值得優先查勘，以及排序背後有哪些研究依據。預設以相連道路路廊呈現建議；「網格依據」保留新版528格供查核，「會勘點」保留79組原候選。這是規劃初篩，實施位置及範圍須由現地調查決定。</p><div class="method-line">優先分數 = 100 ×（0.70 × 熱度 ＋ 0.30 × 缺綠）</div><p>第一級取合格頻繁高熱格網的面積加權第80百分位以上，本版門檻約80.225分。「缺綠」為研究中的NDVI缺口指標；高熱頻率為有效觀測日中的高熱比例，分母可能因網格而異。</p><h3>先分清楚，再使用</h3><p><strong>觀測範圍：</strong>七個日間衛星觀測日：${M.dates.map(esc).join('、')}。地表溫度不等於氣溫，也不代表全天或全年暴露。</p><p><strong>穩定性：</strong>逐日剔除會重新計算支持度、指標及門檻；397個網格在七次均入選。這反映日期取樣敏感性，不代表預測正確率。</p><p><strong>道路權屬：</strong>市有地須符合市府與內政部雙來源規則；以分數至少90、對應管理機關市有地交集至少90%為會勘初篩門檻。候選投影不是已核可施工範圍，79組候選可能互相重疊。</p><p><strong>模型比較：</strong>LightGBM為同日同格保留樣本預測的比較資訊，使用配對觀測與模型各自的第一級篩選。沒有參與主排序，也不推估植樹後降溫幅度。</p><p><strong>位置標籤：</strong>${esc(M.centroid_note)}里界為2025年參考版；道路及背景圖資不代表即時現況。</p><h3>圖資來源與版本</h3>${M.sources.map(s => `<article class="source-card"><h4>${esc(s.layer)}</h4><p>${esc(s.date)}</p><p>${esc(s.note)}</p><code>${esc(s.path)}</code></article>`).join('')}<h3>離線與下載</h3><p>解壓縮整個資料夾後，雙擊index.html；請保留旁邊的assets資料夾。地圖程式、向量圖資和樣式都儲存在本機，研究地圖可離線使用。新增的紅色小人與詳情街景按鈕，會在你操作後以新分頁開啟Google街景；街景需連網，影像位置及日期由Google提供，不保證每個位置都有影像。若新分頁被阻擋，可按位置卡的「開啟Google街景」。沒有帳號登入或雲端儲存。CSV只匯出當前清單，缺值標為「資料不足」，使用UTF-8 BOM編碼。</p><p>向量底圖以公尺座標EPSG:3826進行裁切，再轉為經緯度供網頁顯示。背景圖形經輕度簡化，研究網格與候選投影未簡化。</p><p>地圖引擎：Leaflet 1.9.4（BSD-2-Clause，授權檔隨附）。網頁整理日期：2026-12-01。</p>`;
+  $('sourceContent').innerHTML = `<h3>這張地圖能回答什麼？</h3><p>哪些街區值得優先查勘，以及排序背後有哪些研究依據。預設以相連道路路廊呈現建議；「網格依據」保留新版528格供查核，「會勘點」保留79組原候選。這是規劃初篩，實施位置及範圍須由現地調查決定。</p><div class="method-line">優先分數 = 100 ×（0.70 × 熱度 ＋ 0.30 × 缺綠）</div><p>第一級取合格頻繁高熱格網的面積加權第80百分位以上，本版門檻約80.225分。「缺綠」為研究中的NDVI缺口指標；高熱頻率為有效觀測日中的高熱比例，分母可能因網格而異。</p><h3>先分清楚，再使用</h3><p><strong>觀測範圍：</strong>七個日間衛星觀測日：${M.dates.map(esc).join('、')}。地表溫度不等於氣溫，也不代表全天或全年暴露。</p><p><strong>穩定性：</strong>逐日剔除會重新計算支持度、指標及門檻；397個網格在七次均入選。這反映日期取樣敏感性，不代表預測正確率。</p><p><strong>道路權屬：</strong>市有地須符合市府與內政部雙來源規則；以分數至少90、對應管理機關市有地交集至少90%為會勘初篩門檻。候選投影不是已核可施工範圍，79組候選可能互相重疊。</p><p><strong>模型比較：</strong>LightGBM為同日同格保留樣本預測的比較資訊，使用配對觀測與模型各自的第一級篩選。沒有參與主排序，也不推估植樹後降溫幅度。</p><p><strong>位置標籤：</strong>${esc(M.centroid_note)}里界為2025年參考版；道路及背景圖資不代表即時現況。</p><h3>圖資來源與版本</h3>${M.sources.map(s => `<article class="source-card"><h4>${esc(s.layer)}</h4><p>${esc(s.date)}</p><p>${esc(s.note)}</p><code>${esc(s.path)}</code></article>`).join('')}<h3>離線與下載</h3><p>解壓縮整個資料夾後，雙擊index.html；請保留旁邊的assets資料夾。地圖程式、向量圖資和樣式都儲存在本機，研究地圖可離線使用。黃色小人與詳情按鈕會在本頁內嵌Google街景，不必額外開分頁；街景需連網，影像位置與日期依Google提供。選點後可查看公園名錄點與歷史衛星地表高熱，兩者可離線查詢。沒有帳號登入或雲端儲存。CSV只匯出當前清單，缺值標為「資料不足」，使用UTF-8 BOM編碼。</p><p>向量底圖以公尺座標EPSG:3826進行裁切，再轉為經緯度供網頁顯示。背景圖形經輕度簡化，研究網格與候選投影未簡化。</p><p>地圖引擎：Leaflet 1.9.4（BSD-2-Clause，授權檔隨附）。網頁更新日期：2026-12-02。</p>`;
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路相連，整段討論</h3><p>${esc(M.corridor_method)}</p><p>${esc(M.corridor_score_note)}</p><p>路廊長度不是可植樹長度；79組候選的權屬初篩不能外推到整段道路。此路廊彙整是網站新增的規劃呈現，並未變更原研究528格或79組候選。</p>`);
   if(M.road_assessment)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路條件：有資料才評估</h3><p>${esc(M.road_assessment.road_width_note)}</p><p>${esc(M.road_assessment.direction_note)}</p><p>${esc(M.road_assessment.structure_note)}</p><p>${esc(M.road_assessment.matching_note)}</p><p>${esc(M.road_assessment.sidewalk_note)}</p><p>${esc(M.road_assessment.marked_note)}</p><p>${esc(M.road_assessment.legal_note)}</p><p>人行道資源更新：${esc(M.road_assessment.sidewalk_resource_update)}。路廊顯示的是圖資初配及條件式建議，不表示已核定車道重整、停車移除、種植數量或工程範圍。</p>`);
+  if(LOCAL)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>選點周邊：公園與歷史地表高熱</h3><p>${esc(LOCAL.meta.park_snapshot)}；共606個公園名錄點。${esc(LOCAL.meta.park_distance_note)}資料來源：<a href="${esc(LOCAL.meta.park_source_url)}" target="_blank" rel="noopener noreferrer">臺北市公園基本資料</a>。</p><p>${esc(LOCAL.meta.history_note)}${esc(LOCAL.meta.nonurban_note)}</p><p>${esc(LOCAL.meta.temperature_note)}${esc(LOCAL.meta.high_heat_note)}原始100m網格逐日觀測及日期QA表隨研究保存；未用最近格子的觀測外推到無資料選點。</p>`);
   $('sourceButton').addEventListener('click', () => $('sourceDialog').showModal());
   $('closeSource').addEventListener('click', () => $('sourceDialog').close());
   $('sourceDialog').addEventListener('click', event => { if (event.target === $('sourceDialog')) { const r = $('sourceDialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('sourceDialog').close(); } });

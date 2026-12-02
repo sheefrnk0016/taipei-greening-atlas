@@ -8,11 +8,14 @@
   <title>臺北增綠建議｜離線互動地圖</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261202-context">
   <script defer src="assets/leaflet/leaflet.js"></script>
   <script defer src="assets/data.js"></script>
   <script defer src="assets/street-observations.js"></script>
-  <script defer src="assets/app.js"></script>
+  <script defer src="assets/proj4/proj4.js"></script>
+  <script defer src="assets/local-context.js"></script>
+  <script defer src="assets/context-core.js"></script>
+  <script defer src="assets/app.js?v=20261202-context"></script>
 </head>
 <body>
   <header class="header">
@@ -45,15 +48,22 @@
       <div class="map-banner"><span class="banner-symbol" aria-hidden="true">＋</span><div><strong id="bannerTitle">先看熱，再看綠。</strong><span id="bannerSub">熱度 70% ＋ 缺綠 30% · 2026.11.27 研究版</span></div></div>
       <div class="map-tools"><button class="map-tool" id="homeButton" title="回到全市" aria-label="回到全市"><svg viewBox="0 0 22 22"><path d="M3 8V3h5m6 0h5v5M3 14v5h5m6 0h5v-5M7 11h8m-4-4v8"/></svg></button><button class="map-tool" id="layersButton" aria-expanded="false" aria-controls="layersPanel" title="背景圖層" aria-label="背景圖層"><svg viewBox="0 0 22 22"><path d="m2 8 9-5 9 5-9 5-9-5Zm1 5 8 4 8-4M3 17l8 4 8-4"/></svg></button></div>
       <div class="layers-panel" id="layersPanel" hidden><strong>背景圖層</strong><label><input type="checkbox" id="layerDistricts" checked>行政區界</label><label><input type="checkbox" id="layerVillages">里界<span>放大後顯示</span></label><label><input type="checkbox" id="layerRoads" checked>道路<span>放大後顯示更多</span></label><label><input type="checkbox" id="layerRivers" checked>河川</label><p>底圖已隨網頁封裝，無需網路。</p></div>
-      <div class="street-control" id="streetControl"><button id="streetPerson" class="street-person" aria-label="拖曳小人到地圖同步Google小視窗，或點一下後選位置" aria-pressed="false" title="拖曳小人到地圖，同步Google小視窗"><svg viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></button><span>拖小人同步地圖<small>Google小視窗・需連網</small></span></div>
+      <div class="street-control" id="streetControl"><button id="streetPerson" class="street-person" aria-label="拖曳黃色小人選位置，查看內嵌街景與周邊資訊" aria-pressed="false" title="拖曳黃色小人選位置，查看街景、公園與歷史高熱"><svg viewBox="0 0 32 40" aria-hidden="true"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></button><span>拖小人看這裡<small>街景・公園・歷史高熱</small></span></div>
       <div id="streetDragGhost" class="street-drag-ghost" aria-hidden="true" hidden><svg viewBox="0 0 32 40"><circle cx="16" cy="7" r="5"/><path d="M10 15h12l2 10h-5v12h-6V25H8Z"/><path d="M10 16 5 26m17-10 5 10"/></svg></div>
       <div id="streetHint" class="street-hint" role="status" hidden>將小人放到想看街景的道路上；Esc取消</div>
-      <section id="streetCard" class="street-card" aria-label="同步Google地圖小視窗" hidden><button id="closeStreetCard" class="close-button" aria-label="關閉Google地圖小視窗">×</button><strong>Google 地圖 · 同步選點</strong><span id="streetCoords" aria-live="polite"></span><div class="google-mini-toolbar"><span>小人放哪裡，就看哪裡</span><button id="toggleGoogleMini" type="button" aria-expanded="true" aria-controls="googleMiniFrameWrap">收合地圖</button></div><div id="googleMiniFrameWrap" class="google-mini-frame-wrap"><iframe id="googleMiniFrame" title="Google地圖同步選取位置" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="google-mini-links"><a id="streetOpenLink" class="button primary" target="_blank" rel="noopener noreferrer">開啟這裡的街景</a><a id="streetMapLink" target="_blank" rel="noopener noreferrer" class="street-map-link">開啟完整 Google 地圖</a></div><p id="googleMiniStatus">需連網；小視窗可平移、縮放。街景依附近可用影像開啟，請確認拍攝日期。無法顯示時可使用上方連結。</p></section>
+
       <div class="map-legend" id="legend"><strong>增綠優先分數</strong><div class="legend-ramp"><span></span><span></span><span></span></div><div class="legend-labels"><span>80–85</span><span>85–95</span><span>95–100</span></div><p id="legendNote">僅顯示第一級網格</p></div>
       <div class="map-context" id="mapContext">點選網格，展開研究依據</div>
       <section id="detailPanel" class="detail-panel" hidden aria-label="地點詳情"><button class="close-button" id="closeDetail" aria-label="關閉地點詳情">×</button><div id="detailContent"></div></section>
       <div class="toast" role="status" id="toast" hidden></div>
     </section>
+    <aside id="streetCard" class="street-card location-panel" aria-label="選點街景與周邊資訊" hidden>
+      <div class="location-panel-head"><div><span class="location-eyebrow">這個位置，有什麼？</span><strong>街景與周邊資訊</strong><span id="streetCoords" aria-live="polite"></span></div><button class="text-button context-back-map" type="button" id="backToPickedMap">回到地圖</button><button id="closeStreetCard" class="close-button" aria-label="關閉選點資訊">×</button></div>
+      <div class="google-mini-toolbar"><div class="google-view-switch" role="group" aria-label="Google視圖"><button id="googleStreetMode" type="button" aria-pressed="true">街景</button><button id="googleMapMode" type="button" aria-pressed="false">地圖</button></div><button id="toggleGoogleMini" type="button" aria-expanded="true" aria-controls="googleMiniFrameWrap">收合影像</button></div>
+      <div id="googleMiniFrameWrap" class="google-mini-frame-wrap"><iframe id="googleMiniFrame" title="Google街景與地圖" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <p id="googleMiniStatus">影像需連網，由Google提供附近可用街景，並非即時影像。若此處無影像，可切換地圖並重選附近道路。下方資料對應黃色小人選點；要查別處請重新放置小人。</p>
+      <div id="pointContext" class="point-context"></div>
+    </aside>
   </main>
   <footer class="statusbar"><span><span class="status-dot"></span>研究地圖可離線・Google街景需連網</span><span class="status-right">臺北熱島與都市綠化研究<span class="status-divider">／</span>規劃參考・非施工核定</span></footer>
 

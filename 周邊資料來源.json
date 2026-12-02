@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "generated": "2026-12-02",
+    "grid_crs": "EPSG:3826",
+    "grid_size_m": 100,
+    "grid_columns": [
+      "grid_id",
+      "x",
+      "y",
+      "district",
+      "NDVI_2025",
+      "research_valid_days",
+      "research_hot_frequency",
+      "research_event_excess_c",
+      "score_70_30",
+      "first_tier",
+      "eligible",
+      "loo_selected"
+    ],
+    "park_source_url": "https://data.gov.tw/dataset/128366",
+    "park_snapshot": "既有研究名錄快照；2026-10-28整理與官方metadata核對，逐園現況未確認",
+    "park_distance_note": "至公園名錄點的EPSG:3826平面直線距離，非步行距離或最近入口距離；名錄未匹配不等於沒有公園。",
+    "history_note": "2017–2026年7至9月18個合格觀測日；僅2017固定都市範圍、且通過原研究QA的有效網格。不是完整歷年觀測或氣象站紀錄。2019無合格觀測日。",
+    "temperature_note": "Landsat日間地表溫度，以100m網格彙整；不是氣溫、即時溫度、年極值或保證降溫效果。",
+    "high_heat_note": "當日地表溫度達原研究固定都市參考分布的面積加權第80百分位；缺測不當低溫或0。",
+    "nonurban_note": "長期歷史表未涵蓋的格子，另外顯示原研究2025–2026七日觀測，不能當作長期歷史頻率。",
+    "counts": {
+      "parks": 606,
+      "grids": 26846,
+      "history_grids": 14392,
+      "history_records": 224204,
+      "history_dates": 18
+    },
+    "history_sources": [
+      "urban_grid_date_heat.csv.gz",
+      "date_coverage_audit.csv"
+    ],
+    "research_sources": [
+      "observed_heat_arrays.npz",
+      "綠化排序.gpkg"
+    ]
+  },
+  "sources": [
+    {
+      "file": "greening_priority_model_v1.gpkg",
+      "path": "greening_priority_model_v1.gpkg",
+      "sha256": "c9e87f2f984f24469f93fb19b7ae5f34fe5e7d7b285d37716b5b7b91495413c4"
+    },
+    {
+      "file": "綠化排序.gpkg",
+      "path": "綠化排序.gpkg",
+      "sha256": "1bb61dccbf785fd2f1a6cf92c91ac44acfa2d54af7ac509e0c73d872b170dad9"
+    },
+    {
+      "file": "observed_heat_arrays.npz",
+      "path": "observed_heat_arrays.npz",
+      "sha256": "8a198b9f6dd8f34cc5cf5620eea6194f27468ef2941cf1e507b5dae9a6f21d84"
+    },
+    {
+      "file": "park_source_layers.gpkg",
+      "path": "park_source_layers.gpkg",
+      "sha256": "6bc80a1296c363614e04758e80f9817e2b7af707423a5c64faae26dcb075db02"
+    },
+    {
+      "file": "urban_grid_date_heat.csv.gz",
+      "path": "urban_grid_date_heat.csv.gz",
+      "sha256": "0676c2aaeb8b0e1d79005039a5ba07ddcae98fcbb86da62b2a3b3e6c6f5cdc02"
+    },
+    {
+      "file": "date_coverage_audit.csv",
+      "path": "date_coverage_audit.csv",
+      "sha256": "78d7ee1b4795c364578ded2b77a8d0be018a4aaabda28b8f1415da13d9b4ef40"
+    }
+  ],
+  "data_js_sha256": "9cd899be2d0de3711ce4b4e0e820cf29aec7b97953c55dd6f903183fae828e16"
+}
