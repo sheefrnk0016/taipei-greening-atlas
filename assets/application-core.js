@@ -1,0 +1,9 @@
+(function(root){
+ 'use strict';
+ const keys=['research','importance','width','ease'],defaults={research:40,importance:25,width:20,ease:15};
+ const valid=v=>typeof v==='number'&&Number.isFinite(v),clip=v=>Math.max(0,Math.min(100,v));
+ function criteria(p){const c=p.conditions||{},width=valid(c.width_min_m)&&c.width_min_m>0&&c.width_unknown_edge_count===0?c.width_min_m:null,easeOK=c.public_sidewalk_piece_count>0&&c.sidewalk_net_valid_count>0&&!c.assessment_sensitive&&c.sidewalk_net_invalid_count===0;return {research:valid(p.score)?p.score:null,importance:p.road_kind==='道路'?100:p.road_kind==='巷弄'?40:null,width:width===null?null:clip((width-4)/16*100),ease:easeOK?(c.assessment_category==='integrate_green'?75:c.assessment_category==='walk_first'?25:null):null};}
+ function evaluate(p,weights){if(keys.some(k=>!valid(weights[k])||weights[k]<0||weights[k]>100))throw Error('權重須介於0與100。');const values=criteria(p),total=keys.reduce((s,k)=>s+weights[k],0),known=keys.reduce((s,k)=>s+(valid(values[k])?weights[k]:0),0),coverage=total?known/total:0,used=keys.filter(k=>weights[k]>0&&valid(values[k])),score=total&&coverage>=.75-1e-12&&known?(used.length===1?values[used[0]]:keys.reduce((s,k)=>s+(valid(values[k])?weights[k]*values[k]:0),0)/known):null;return {values,score,coverage,total,known,complete:keys.every(k=>weights[k]===0||valid(values[k])),weights:{...weights},effective:Object.fromEntries(keys.map(k=>[k,valid(values[k])&&known?weights[k]/known:0]))};}
+ function build(base,weights){return base.corridors.features.map(f=>{const application=evaluate(f.properties,weights);return {...f,properties:{...f.properties,score:application.score,_application:{...application,original_score:f.properties.score}}};}).sort((a,b)=>(b.properties.score??-1)-(a.properties.score??-1)||a.properties.corridor_id.localeCompare(b.properties.corridor_id));}
+ root.AtlasApplicationCore={keys,defaults,criteria,evaluate,build};
+})(typeof window==='undefined'?globalThis:window);

@@ -510,8 +510,9 @@
   function renderPointContext(){
     contextParks.clearLayers();contextFootprint.clearLayers();if(!selectedLocation)return;
     contextResult=contextCore.lookup(selectedLocation.lat,selectedLocation.lng,contextRadius);
-    const c=contextResult,g=c.grid,h=c.history,f=state.selected?state.filtered.find(f=>key(f)===state.selected):null,p=f?.properties,q=state.model==='30'?AtlasModels.core.lookup(selectedLocation.lat,selectedLocation.lng):null;
-    $('locationVersion').textContent=AtlasModels.modelLabel(state.model);$('locationTitle').textContent=p?(p.road_name||p.location_name||'網格 '+p.grid_id):(q?q.district:g?.district||'選取位置');
+    const contextModel=window.AtlasApplication?.active?.()?AtlasApplication.base():state.model;
+    const c=contextResult,g=c.grid,h=c.history,f=window.AtlasApplication?.selectedFeature?.(selectedLocation)||(state.selected?state.filtered.find(f=>key(f)===state.selected):null),p=f?.properties,q=contextModel==='30'?AtlasModels.core.lookup(selectedLocation.lat,selectedLocation.lng):null;
+    $('locationVersion').textContent=window.AtlasApplication?.active?.()?AtlasApplication.label():AtlasModels.modelLabel(state.model);$('locationTitle').textContent=p?(p.road_name||p.location_name||'網格 '+p.grid_id):(q?q.district:g?.district||'選取位置');
     CwaWeather.update([selectedLocation.lat,selectedLocation.lng]);
     const heatMean=heatResolution==='30'?heat30Core.lookup(selectedLocation.lat,selectedLocation.lng):(g&&heatCore?heatCore.get(g.grid_id):null);
     const meanHTML=heatEnabled?`<div class="point-heat-mean"><div class="point-heat-heading"><span>${heatResolution==='30'?'30m產品像元':'100m研究網格'}平均地表溫度</span>${AtlasInfoTip('地表溫度說明','地表溫度，非氣溫；研究觀測平均。')}</div><strong>${!heatMean||heatMean.mean_c===null?'資料不足':n(heatMean.mean_c)+'°C'}</strong></div>`:'';
@@ -524,9 +525,9 @@
     const heat=h?`<h4>歷史參考 · 100m網格 #${g.grid_id}</h4><p>${esc(h.scope_label)}；有效${h.valid_count}/${h.total_dates}日，${h.hot_count}日達同日都市q80。</p><div class="history-table-wrap"><table><thead><tr><th>日期</th><th>地表°C</th><th>狀態</th></tr></thead><tbody>${records}</tbody></table></div><p>${esc(h.note)}可用觀測最高不是歷年極端最高。</p>`:'<p>此處沒有已封裝的歷史網格資料，不外推附近格的溫度。</p>';
     const fine=q?fineGridHTML(AtlasModels.pixel(q)):'<p>沒有對應30m研究像元。</p>';
     const original=g?`<h4>選點所在100m網格</h4><div class="metric-grid">${metric('70／30優先分數',n(g.score_70_30))}${metric('有效研究觀測日',n(g.research_valid_days,0))}${metric('高熱頻率',g.research_valid_days?pct(g.research_hot_frequency,100):'資料不足')}${metric('NDVI 2025',n(g.NDVI_2025,3))}${metric('逐日剔除入選',n(g.loo_selected,0),'／7次')}${metric('第一級網格',g.eligible?(g.first_tier?'入選':'未入選'):'未通過資料或條件')}</div>`:'';
-    $('advancedContext').innerHTML=(f&&state.type==='grids'?'':state.model==='30'?fine:original)+heat;
+    $('advancedContext').innerHTML=(f&&state.type==='grids'?'':contextModel==='30'?fine:original)+heat;
     L.circle(selectedLocation,{pane:'selection',radius:contextRadius,color:'#438463',weight:1,dashArray:'4 5',fillOpacity:.025,interactive:false}).addTo(contextFootprint);
-    const footprint=state.model==='30'?(q?AtlasModels.core.geometry(q):null):contextCore.gridGeometry(g);if(footprint)L.geoJSON(footprint,{pane:'selection',interactive:false,style:{color:'#d29927',weight:1.8,fillOpacity:.06}}).addTo(contextFootprint);
+    const footprint=contextModel==='30'?(q?AtlasModels.core.geometry(q):null):contextCore.gridGeometry(g);if(footprint)L.geoJSON(footprint,{pane:'selection',interactive:false,style:{color:'#d29927',weight:1.8,fillOpacity:.06}}).addTo(contextFootprint);
   }
 
   function showStreetLocation(latlng,pano=null,keepFeature=false){
@@ -544,7 +545,7 @@
     const rect = $('map').getBoundingClientRect();
     if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
     const top = document.elementFromPoint(clientX, clientY);
-    if (top && top.closest('.map-tools,.map-banner,.map-legend,.layers-panel,.detail-panel,.street-card,.street-control,.leaflet-control')) return null;
+    if (top && top.closest('.map-tools,.map-banner,.map-legend,.layers-panel,.detail-panel,.street-card,.street-control,.sketch-panel,.sketch-launch,.leaflet-control')) return null;
     return map.containerPointToLatLng(L.point(clientX - rect.left, clientY - rect.top));
   }
   function finishDrag() {
@@ -659,7 +660,7 @@
   let toastTimer;
   function toast(text) { clearTimeout(toastTimer); $('toast').textContent = text; $('toast').hidden = false; toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3200); }
 
-  $('sourceContent').innerHTML = `<h3>兩個研究版本，共用一張地圖</h3><p>上方分頁切換100m原版（528個第一級網格、1,584個道路區段、79組會勘候選）與30m重評（6,015個第一級像元、1,337個有第一級支持的固定道路區段）。地圖、搜尋、圖層、實景和基本資訊共用；切換保留選點與地圖位置。兩版數值及幾何原樣保存，未重新評分。</p><p>30m採同版70／30權重與固定校準值，逐30m交付像元重算支持；熱紅外原生100m。逐日剔除固定校準，與原版重新校準的穩定性口徑不同。30m沒有新權屬會勘篩選或新LightGBM預測。</p><p><a href="model30/模型規則與來源.json" target="_blank">30m完整模型來源</a> · <a href="model30/氣象署體感來源.json" target="_blank">測站體感來源</a></p><h3>100公尺原版資料</h3><p>哪些街區值得優先查勘，以及排序背後有哪些研究依據。預設以路名整併清單呈現1,584個路廊區段，共1,271個路名；展開後各段數值與幾何保留。「網格依據」保留新版528格供查核，「會勘點」保留79組原候選。這是規劃初篩，實施位置及範圍須由現地調查決定。</p><div class="method-line">優先分數 = 100 ×（0.70 × 熱度 ＋ 0.30 × 缺綠）</div><p>第一級取合格頻繁高熱格網的面積加權第80百分位以上，100公尺原版門檻約80.225分。「缺綠」為研究中的NDVI缺口指標；高熱頻率為有效觀測日中的高熱比例，分母可能因網格而異。</p><h3>先分清楚，再使用</h3><p><strong>觀測範圍：</strong>七個日間衛星觀測日：${M.dates.map(esc).join('、')}。地表溫度不等於氣溫，也不代表全天或全年暴露。</p><p><strong>穩定性：</strong>逐日剔除會重新計算支持度、指標及門檻；397個網格在七次均入選。這反映日期取樣敏感性，不代表預測正確率。</p><p><strong>道路權屬：</strong>市有地須符合市府與內政部雙來源規則；以分數至少90、對應管理機關市有地交集至少90%為會勘初篩門檻。候選投影不是已核可施工範圍，79組候選可能互相重疊。</p><p><strong>模型比較：</strong>LightGBM為同日同格保留樣本預測的比較資訊，使用配對觀測與模型各自的第一級篩選。沒有參與主排序，也不推估植樹後降溫幅度。</p><p><strong>位置標籤：</strong>${esc(M.centroid_note)}里界為2025年參考版；道路及背景圖資不代表即時現況。</p><h3>圖資來源與版本</h3>${M.sources.map(s => `<article class="source-card"><h4>${esc(s.layer)}</h4><p>${esc(s.date)}</p><p>${esc(s.note)}</p><code>${esc(s.path)}</code></article>`).join('')}<h3>離線與下載</h3><p>解壓縮整個資料夾後，雙擊index.html；請保留旁邊的assets資料夾。地圖程式、向量圖資和樣式都儲存在本機，研究地圖可離線使用。黃色小人與詳情按鈕會在本頁內嵌Google街景，不必額外開分頁；街景需連網，影像位置與日期依Google提供。選點後可查看公園名錄點與歷史衛星地表高熱，兩者可離線查詢。沒有帳號登入或雲端儲存。CSV保留當前篩選的個別區段，與卡片合併的路名數不同，缺值標為「資料不足」，使用UTF-8 BOM編碼。</p><p>向量底圖以公尺座標EPSG:3826進行裁切，再轉為經緯度供網頁顯示。背景圖形經輕度簡化，研究網格與候選投影未簡化。</p><p>地圖引擎：Leaflet 1.9.4（BSD-2-Clause，授權檔隨附）。網頁更新日期：2026-12-02。</p>`;
+  $('sourceContent').innerHTML = `<h3>兩個研究版本，共用一張地圖</h3><p>上方分頁切換100m原版（528個第一級網格、1,584個道路區段、79組會勘候選）與30m重評（6,015個第一級像元、1,337個有第一級支持的固定道路區段）。地圖、搜尋、圖層、實景和基本資訊共用；切換保留選點與地圖位置。兩版數值及幾何原樣保存，未重新評分。</p><p>30m採同版70／30權重與固定校準值，逐30m交付像元重算支持；熱紅外原生100m。逐日剔除固定校準，與原版重新校準的穩定性口徑不同。30m沒有新權屬會勘篩選或新LightGBM預測。</p><p><a href="model30/模型規則與來源.json" target="_blank">30m完整模型來源</a> · <a href="model30/氣象署體感來源.json" target="_blank">測站體感來源</a></p><h3>100公尺原版資料</h3><p>哪些街區值得優先查勘，以及排序背後有哪些研究依據。預設以路名整併清單呈現1,584個路廊區段，共1,271個路名；展開後各段數值與幾何保留。「網格依據」保留新版528格供查核，「會勘點」保留79組原候選。這是規劃初篩，實施位置及範圍須由現地調查決定。</p><div class="method-line">優先分數 = 100 ×（0.70 × 熱度 ＋ 0.30 × 缺綠）</div><p>第一級取合格頻繁高熱格網的面積加權第80百分位以上，100公尺原版門檻約80.225分。「缺綠」為研究中的NDVI缺口指標；高熱頻率為有效觀測日中的高熱比例，分母可能因網格而異。</p><h3>先分清楚，再使用</h3><p><strong>觀測範圍：</strong>七個日間衛星觀測日：${M.dates.map(esc).join('、')}。地表溫度不等於氣溫，也不代表全天或全年暴露。</p><p><strong>穩定性：</strong>逐日剔除會重新計算支持度、指標及門檻；397個網格在七次均入選。這反映日期取樣敏感性，不代表預測正確率。</p><p><strong>道路權屬：</strong>市有地須符合市府與內政部雙來源規則；以分數至少90、對應管理機關市有地交集至少90%為會勘初篩門檻。候選投影不是已核可施工範圍，79組候選可能互相重疊。</p><p><strong>模型比較：</strong>LightGBM為同日同格保留樣本預測的比較資訊，使用配對觀測與模型各自的第一級篩選。沒有參與主排序，也不推估植樹後降溫幅度。</p><p><strong>位置標籤：</strong>${esc(M.centroid_note)}里界為2025年參考版；道路及背景圖資不代表即時現況。</p><h3>圖資來源與版本</h3>${M.sources.map(s => `<article class="source-card"><h4>${esc(s.layer)}</h4><p>${esc(s.date)}</p><p>${esc(s.note)}</p><code>${esc(s.path)}</code></article>`).join('')}<h3>離線與下載</h3><p>解壓縮整個資料夾後，雙擊index.html；請保留旁邊的assets資料夾。地圖程式、向量圖資和樣式都儲存在本機，研究地圖可離線使用。黃色小人與詳情按鈕會在本頁內嵌Google街景，不必額外開分頁；街景需連網，影像位置與日期依Google提供。選點後可查看公園名錄點與歷史衛星地表高熱，兩者可離線查詢。沒有帳號登入或雲端儲存。CSV保留當前篩選的個別區段，與卡片合併的路名數不同，缺值標為「資料不足」，使用UTF-8 BOM編碼。</p><p>向量底圖以公尺座標EPSG:3826進行裁切，再轉為經緯度供網頁顯示。背景圖形經輕度簡化，研究網格與候選投影未簡化。</p><p>地圖引擎：Leaflet 1.9.4（BSD-2-Clause，授權檔隨附）。網頁更新日期：2026-12-03。</p>`;
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路相連，整段討論</h3><p>${esc(M.corridor_method)}</p><p>${esc(M.corridor_score_note)}</p><p>路廊長度不是可植樹長度；79組候選的權屬初篩不能外推到整段道路。此路廊彙整是網站新增的規劃呈現，並未變更原研究528格或79組候選。</p>`);
   if(M.road_assessment)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>道路條件：有資料才評估</h3><p>${esc(M.road_assessment.road_width_note)}</p><p>${esc(M.road_assessment.direction_note)}</p><p>${esc(M.road_assessment.structure_note)}</p><p>${esc(M.road_assessment.matching_note)}</p><p>${esc(M.road_assessment.sidewalk_note)}</p><p>${esc(M.road_assessment.marked_note)}</p><p>${esc(M.road_assessment.legal_note)}</p><p>人行道資源更新：${esc(M.road_assessment.sidewalk_resource_update)}。路廊顯示的是圖資初配及條件式建議，不表示已核定車道重整、停車移除、種植數量或工程範圍。</p>`);
   if(LOCAL)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>選點周邊：公園與歷史地表高熱</h3><p>${esc(LOCAL.meta.park_snapshot)}；共606個公園名錄點。${esc(LOCAL.meta.park_distance_note)}資料來源：<a href="${esc(LOCAL.meta.park_source_url)}" target="_blank" rel="noopener noreferrer">臺北市公園基本資料</a>。</p><p>${esc(LOCAL.meta.history_note)}${esc(LOCAL.meta.nonurban_note)}</p><p>${esc(LOCAL.meta.temperature_note)}${esc(LOCAL.meta.high_heat_note)}原始100m網格逐日觀測及日期QA表隨研究保存；未用最近格子的觀測外推到無資料選點。</p>`);
@@ -668,6 +669,7 @@
   $('sourceContent').insertAdjacentHTML('afterbegin', '<h3>公園外框</h3><p>新增493個已核對名錄的公園圖斑，兩版共用並可獨立開關；圖斑數不等於公園座數。座標完整沿用2026-10-28整理成果，原始邊界年份未確認；未加入待核對圖斑或354／154研究綠地單元。原606個公園名錄點保留，沒有以點位或緩衝圈補畫缺少的邊界。</p><p><a href="公園外框來源.json" target="_blank">公園外框來源與限制</a></p>');
   $('sourceContent').insertAdjacentHTML('afterbegin','<h3>NDVI植被圖層</h3><p>2025年7–9月Sentinel-2合成資料，原生10公尺。30m與100m沿用各版模型格值及缺值，與地表熱擇一顯示；不重新計算分數。</p><p><a href="NDVI圖層來源.json" target="_blank">NDVI完整來源</a> · <a href="assets/ndvi30.png" download>30m圖片</a> · <a href="assets/ndvi100.png" download>100m圖片</a></p>');
   $('sourceContent').insertAdjacentHTML('afterbegin','<h3>多測站氣溫與體感</h3><p>13個歷史測站；預設2025共同四個研究日10:00，保留七日與逐日查詢。各指標所選日期全部完整才取平均。依選點最近站或手動指定，最近僅為水平距離，非局地氣溫推估。2026其他站未封裝，不補用臺北站。舊站、無目標日紀錄與僅雨量站分開列於排除清單。</p><p><a href="多測站氣象來源.json" target="_blank">完整來源及缺測紀錄</a></p>');
+  $('sourceContent').insertAdjacentHTML('afterbegin','<h3>應用評估與可調權重</h3><p>第三分頁以獨立偏好情境比較原固定1584個道路區段，支援100m／30m研究基礎。研究優先性、道路重要性、路寬、改善易行性可調相對權重，未更動兩版研究分數。道路重要性僅為道路／巷弄代理，易行性是假設初評，未含完整車流、管線、權屬或成本。缺項不當零；至少75%權重有資料才對已知項目配重，可另限完整資料。CSV保留原分數、分項、權重與資料覆蓋，網址可保存權重情境。</p><p><a href="應用評估規則.json" target="_blank">完整規則</a></p>');
   $('sourceButton').addEventListener('click', () => $('sourceDialog').showModal());
   $('closeSource').addEventListener('click', () => $('sourceDialog').close());
   $('sourceDialog').addEventListener('click', event => { if (event.target === $('sourceDialog')) { const r = $('sourceDialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('sourceDialog').close(); } });
@@ -707,6 +709,16 @@
 
   renderResults();
   if(new URLSearchParams(window.location.search).get('heat')==='30'&&heat30Core){heatResolution='30';heatEnabled=true;$('heatResolution').value='30';$('layerHeat').checked=true;renderSurfaceHeat();}
+  function hideResearchForApplication(){for(const layer of [mainLayer,corridorLayer,corridorEvidenceLayer,roadPins])if(map.hasLayer(layer))map.removeLayer(layer);$('legend').hidden=true;}
+  function applicationDetails(f,html){$('detailContent').innerHTML=html+roadAssessmentHTML(f.properties)+streetObservationsHTML(f.properties);$('detailPanel').hidden=false;$('detailPanel').open=false;}
+  AtlasApplication.mount(map,{renderer:recommendationRenderer,model:()=>state.model,streetActive:()=>streetMode,streetLocation:ll=>showStreetLocation(ll),closeDetails:()=>closeDetail(),hideResearch:hideResearchForApplication,
+    enter:()=>{closeDetail();hideResearchForApplication();if(selectedLocation)renderPointContext();},
+    leave:()=>{closeDetail();renderResults();syncPlanning();if(selectedLocation)renderPointContext();},
+    select:(f,html)=>{closeDetail();showStreetLocation(L.latLng(f.properties.latitude,f.properties.longitude));applicationDetails(f,html);},
+    refresh:(f,html)=>{if(selectedLocation&&Math.abs(selectedLocation.lat-f.properties.latitude)<1e-7&&Math.abs(selectedLocation.lng-f.properties.longitude)<1e-7){renderPointContext();applicationDetails(f,html);}}
+  });
+
+  AtlasSketch.mount(map,{begin:()=>{finishDrag();setStreetMode(false);closeDetail();if(!$('streetCard').hidden)closeLocationPanel();map.closePopup();$('streetPerson').disabled=true;},end:()=>{$('streetPerson').disabled=false;},streetActive:()=>streetMode,streetLocation:ll=>showStreetLocation(ll)});
   if(new URLSearchParams(location.search).get('model')==='30')switchModel('30');
   if(['30','100'].includes(new URLSearchParams(location.search).get('ndvi'))){ndviResolution=new URLSearchParams(location.search).get('ndvi');$('ndviResolution').value=ndviResolution;ndviEnabled=true;$('layerNDVI').checked=true;heatEnabled=false;$('layerHeat').checked=false;renderSurfaceHeat();renderNDVI();}
   $('loadingNotice').hidden=true;
