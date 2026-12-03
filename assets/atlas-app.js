@@ -709,6 +709,8 @@
 
   renderResults();
   if(new URLSearchParams(window.location.search).get('heat')==='30'&&heat30Core){heatResolution='30';heatEnabled=true;$('heatResolution').value='30';$('layerHeat').checked=true;renderSurfaceHeat();}
+  // Resolve a bookmarked research base before activating the independent application view.
+  if(new URLSearchParams(location.search).get('model')==='30')switchModel('30');
   function hideResearchForApplication(){for(const layer of [mainLayer,corridorLayer,corridorEvidenceLayer,roadPins])if(map.hasLayer(layer))map.removeLayer(layer);$('legend').hidden=true;}
   function applicationDetails(f,html){$('detailContent').innerHTML=html+roadAssessmentHTML(f.properties)+streetObservationsHTML(f.properties);$('detailPanel').hidden=false;$('detailPanel').open=false;}
   AtlasApplication.mount(map,{renderer:recommendationRenderer,model:()=>state.model,streetActive:()=>streetMode,streetLocation:ll=>showStreetLocation(ll),closeDetails:()=>closeDetail(),hideResearch:hideResearchForApplication,
