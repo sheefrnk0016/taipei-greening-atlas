@@ -1,0 +1,20 @@
+{
+  "version": "2026-12-03-park-boundaries-v1",
+  "source_file": "park_boundaries.geojson",
+  "source_sha256": "ef6792971bf8a5fb8c6f80ae819071d89f7686747abd2560bf1bddb7d5b1d87e",
+  "geometry_crs": "OGC:CRS84 / longitude, latitude",
+  "source_prepared_on": "2026-10-28",
+  "source_boundary_year": "unknown",
+  "polygon_count": 493,
+  "polygon_count_is_not_park_count": true,
+  "selection": "Catalog park point within source polygon, or named park polygon; existing confirmed selection only. Review and nonpark polygons excluded.",
+  "geometry_policy": "Exact source coordinates and properties; no simplification, buffers, snapping or inferred missing boundaries.",
+  "catalog_points": "Existing 606 website catalog points are retained as a separate layer; different snapshot, no new one-to-one join.",
+  "source_url": "https://data.gov.tw/dataset/166231",
+  "catalog_url": "https://data.gov.tw/dataset/128366",
+  "limitations": [
+    "Boundary year unknown; catalog cross-check is not a field survey of each park boundary.",
+    "Park polygon area includes paths, facilities and water; not vegetation or planting space.",
+    "354 original research frames and 154 merged analysis units are not added as public park boundaries."
+  ]
+}

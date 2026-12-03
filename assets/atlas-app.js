@@ -143,6 +143,21 @@
   map.on('moveend zoomend',()=>{clearTimeout(heatTimer);heatTimer=setTimeout(renderSurfaceHeat,60);});
   renderSurfaceHeat();
 
+  // Shared canvas keeps road hit-testing above park fills.
+  const parkBoundaries=L.geoJSON(window.ATLAS_PARK_BOUNDARIES,{pane:'recommendations',renderer:recommendationRenderer,style:{color:'#43845a',weight:1.7,opacity:.95,fillColor:'#79ae70',fillOpacity:.09},onEachFeature:(feature,layer)=>{
+    const p=feature.properties;
+    layer.bindTooltip(esc(p.display_name),{className:'park-boundary-tip',sticky:true});
+    layer.on('click',event=>{
+      L.DomEvent.stopPropagation(event);
+      if(streetMode){showStreetLocation(event.latlng);return;}
+      const title=esc(p.display_name),id=esc(p.polygon_id),ll=event.latlng;
+      L.popup({maxWidth:290,className:'park-boundary-popup'}).setLatLng(ll).setContent(`<div class="park-boundary-heading"><strong>${title}</strong>${AtlasInfoTip('公園範圍說明','已與名錄核對的參考圖斑；原始邊界年份未確認。公園可能由多片圖斑組成，範圍不等於植被或可施工面積。')}</div><p>圖斑參考面積 ${n(p.mapped_area_m2,0)} m²</p><button type="button" class="park-location-button" data-park-boundary-location data-lat="${ll.lat}" data-lng="${ll.lng}" data-park-name="${title}">查看此點街景與周邊</button><details><summary>來源資訊</summary><p>${id} · 2026-10-28整理<br>未逐園現勘驗證完整邊界。</p><a href="公園外框來源.json" target="_blank" rel="noopener">完整來源</a></details>`).openOn(map);
+    });
+  }}).addTo(map);parkBoundaries.bringToBack();
+  $('layerParkBoundaries').addEventListener('change',()=>{if($('layerParkBoundaries').checked)parkBoundaries.addTo(map).bringToBack();else map.removeLayer(parkBoundaries);});
+  $('parkBoundaryInfo').innerHTML=AtlasInfoTip('公園外框圖層說明','493個已核對名錄的公園圖斑，不等於493座公園。原始邊界年份未確認；沒有已確認外框的位置仍保留名錄點。');
+  document.addEventListener('click',event=>{const b=event.target.closest('[data-park-boundary-location]');if(!b)return;map.closePopup();showStreetLocation(L.latLng(Number(b.dataset.lat),Number(b.dataset.lng)));$('locationTitle').textContent=b.dataset.parkName;});
+
   const mainLayer = L.geoJSON(null, {
     pane: 'recommendations', renderer: recommendationRenderer,
     style: f => ({ color: color(f.properties.score), weight: .9, opacity: 1, fillColor: color(f.properties.score), fillOpacity: state.type === 'grids' ? .68 : .8 }),
@@ -629,6 +644,7 @@
   if(LOCAL)$('sourceContent').insertAdjacentHTML('afterbegin',`<h3>選點周邊：公園與歷史地表高熱</h3><p>${esc(LOCAL.meta.park_snapshot)}；共606個公園名錄點。${esc(LOCAL.meta.park_distance_note)}資料來源：<a href="${esc(LOCAL.meta.park_source_url)}" target="_blank" rel="noopener noreferrer">臺北市公園基本資料</a>。</p><p>${esc(LOCAL.meta.history_note)}${esc(LOCAL.meta.nonurban_note)}</p><p>${esc(LOCAL.meta.temperature_note)}${esc(LOCAL.meta.high_heat_note)}原始100m網格逐日觀測及日期QA表隨研究保存；未用最近格子的觀測外推到無資料選點。</p>`);
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>平均地表溫度圖層</h3><p>以2025–2026年七個研究觀測日的有效Landsat日間地表溫度，逐100m網格取算術平均，各日等權。缺值排除，全部缺測顯示灰色；各格有效日數可能不同。不是年均、完整夏季均溫或氣溫，也不納入增綠排序。</p><p>觀測日：${LOCAL.research_dates.map(esc).join('、')}。逐日封裝值精度0.01°C，選點平均顯示0.1°C；來源 observed_heat_arrays.npz，沿用本頁研究網格及市界裁切範圍。</p>`);
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>30公尺產品平均熱度</h3><p>由同七景Landsat Collection 2 Level-2 ST_B10的原始30m交付像元重新計算，沒有把100m結果切小。以場景metadata換算°C；沿用原研究的逐日100m有效範圍，於30m像元中心套用，並逐像元排除雲、陰影、雪、飽和、距雲不足1km、缺少有效熱品質及不合格反射率／光譜指標。有效日等權平均，全缺為灰色，市界外透明。有效日數可能不同，兩種尺度的空間彙整與邊界支持不同，不把差值當作實際增暖。</p><p>Landsat 8／9熱紅外原生解析度為100m，30m為交付產品像元大小，不代表獨立30m測溫。地圖影像只以最近鄰投影到Web Mercator，未平滑；選點讀取原UTM30m像元。100m研究排序與528格、79組候選維持原值。</p><p>來源：${window.HEAT30_META?.dates.join('、')||'資料不足'}；<a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands" target="_blank" rel="noopener noreferrer">USGS品質旗標</a>。</p>`);
+  $('sourceContent').insertAdjacentHTML('afterbegin', '<h3>公園外框</h3><p>新增493個已核對名錄的公園圖斑，兩版共用並可獨立開關；圖斑數不等於公園座數。座標完整沿用2026-10-28整理成果，原始邊界年份未確認；未加入待核對圖斑或354／154研究綠地單元。原606個公園名錄點保留，沒有以點位或緩衝圈補畫缺少的邊界。</p><p><a href="公園外框來源.json" target="_blank">公園外框來源與限制</a></p>');
   $('sourceButton').addEventListener('click', () => $('sourceDialog').showModal());
   $('closeSource').addEventListener('click', () => $('sourceDialog').close());
   $('sourceDialog').addEventListener('click', event => { if (event.target === $('sourceDialog')) { const r = $('sourceDialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('sourceDialog').close(); } });
