@@ -1,0 +1,62 @@
+{
+  "version": "20261203",
+  "period": "2025年7–9月",
+  "source": "同版增綠模型的Sentinel-2 NDVI合成資料（原生10公尺）",
+  "breaks": [
+    0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+  ],
+  "colors": [
+    "#80b5c4",
+    "#d9c49a",
+    "#e3e8b3",
+    "#aad17d",
+    "#5caa55",
+    "#196239"
+  ],
+  "missing_color": "#9ca3af",
+  "image_bounds": [
+    [
+      24.958936185978047,
+      121.45745472389538
+    ],
+    [
+      25.21140431131729,
+      121.66667516522654
+    ]
+  ],
+  "layers": {
+    "30": {
+      "path": "assets/ndvi30.png",
+      "total": 298347,
+      "valid": 260160,
+      "missing": 38187,
+      "min": -0.519,
+      "max": 0.9565,
+      "sha256": "5f693eed994b8c60fffbea63a810dc15ac611c9fc9deeb5177d9b7a62f2a21ad"
+    },
+    "100": {
+      "path": "assets/ndvi100.png",
+      "total": 26846,
+      "valid": 23373,
+      "missing": 3473,
+      "min": -0.39942774,
+      "max": 0.94119406,
+      "sha256": "7ba724423ee4668424f225c50cf39b07fd9ffaea319e36aab85b04e502aca30b"
+    }
+  },
+  "source_hashes": {
+    "fine_intermediate": "27100858aec1ae55e1517790ff18e687074281781892310d318bb7944aaeb40f",
+    "original_context": "9cd899be2d0de3711ce4b4e0e820cf29aec7b97953c55dd6f903183fae828e16"
+  },
+  "notes": [
+    "沿用既有模型數值，不重新評分。",
+    "30m以原生10m合成值依面積套疊；有效面積至少70%。",
+    "100m沿用原版封裝NDVI及缺值。",
+    "負值不等同缺測；NDVI不等於樹冠面積、公園範圍或可施工面積。",
+    "最近鄰轉投影僅供顯示，選點仍查詢原研究格值。"
+  ]
+}

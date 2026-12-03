@@ -142,6 +142,25 @@
   $('heatOpacity').addEventListener('input',()=>{heatOpacity=Number($('heatOpacity').value)/100;$('heatOpacityValue').textContent=$('heatOpacity').value+'%';heatLayer.setStyle({fillOpacity:heatOpacity});if(heat30Image)heat30Image.setOpacity(heatOpacity);});
   map.on('moveend zoomend',()=>{clearTimeout(heatTimer);heatTimer=setTimeout(renderSurfaceHeat,60);});
   renderSurfaceHeat();
+  // Offline NDVI images use the same research cells as numerical lookup.
+  map.createPane('vegetation');map.getPane('vegetation').style.zIndex='226';map.getPane('vegetation').style.pointerEvents='none';
+  let ndviEnabled=false,ndviResolution='30',ndviOpacity=.75;
+  const ndviMeta=window.ATLAS_NDVI,ndviImages=Object.fromEntries(['30','100'].map(s=>[s,L.imageOverlay(ndviMeta.layers[s].path,ndviMeta.image_bounds,{pane:'vegetation',interactive:false,opacity:ndviOpacity,className:'ndvi-image'})]));
+  function ndviValue(lat,lng){
+    if(ndviResolution==='30'){const q=AtlasModels.core.lookup(lat,lng);return q&&q.ndvi_fraction!==null&&q.ndvi_fraction>=.7?q.ndvi:null;}
+    return contextCore.lookup(lat,lng).grid?.NDVI_2025??null;
+  }
+  function renderNDVI(){
+    for(const [s,image] of Object.entries(ndviImages)){if(ndviEnabled&&s===ndviResolution){if(!map.hasLayer(image))image.addTo(map);}else if(map.hasLayer(image))map.removeLayer(image);}
+    $('ndviLegend').hidden=!ndviEnabled;$('ndviSettings').hidden=!ndviEnabled;
+    $('ndviResolutionNote').textContent=ndviResolution+'公尺研究格值';const stats=ndviMeta.layers[ndviResolution];$('ndviCoverage').textContent=`${n(stats.valid,0)}格有資料 · ${n(stats.missing,0)}格資料不足`;
+  }
+  $('ndviInfo').innerHTML=AtlasInfoTip('NDVI圖層說明','2025年7–9月Sentinel-2植被合成資料，原生10公尺；數值越高通常植被訊號越強，不等於樹冠覆蓋或可施工面積。NDVI與地表熱擇一顯示，綠色規劃與公園仍可獨立開關。');
+  $('layerNDVI').addEventListener('change',()=>{ndviEnabled=$('layerNDVI').checked;if(ndviEnabled){heatEnabled=false;$('layerHeat').checked=false;renderSurfaceHeat();}renderNDVI();if(selectedLocation)renderPointContext();});
+  $('layerHeat').addEventListener('change',()=>{if($('layerHeat').checked){ndviEnabled=false;$('layerNDVI').checked=false;renderNDVI();if(selectedLocation)renderPointContext();}});
+  $('ndviResolution').addEventListener('change',()=>{ndviResolution=$('ndviResolution').value;renderNDVI();if(selectedLocation)renderPointContext();});
+  $('ndviOpacity').addEventListener('input',()=>{ndviOpacity=Number($('ndviOpacity').value)/100;$('ndviOpacityValue').textContent=$('ndviOpacity').value+'%';Object.values(ndviImages).forEach(i=>i.setOpacity(ndviOpacity));});
+  renderNDVI();
 
   // Shared canvas keeps road hit-testing above park fills.
   const parkBoundaries=L.geoJSON(window.ATLAS_PARK_BOUNDARIES,{pane:'recommendations',renderer:recommendationRenderer,style:{color:'#43845a',weight:1.7,opacity:.95,fillColor:'#79ae70',fillOpacity:.09},onEachFeature:(feature,layer)=>{
@@ -496,9 +515,11 @@
     CwaWeather.update([selectedLocation.lat,selectedLocation.lng]);
     const heatMean=heatResolution==='30'?heat30Core.lookup(selectedLocation.lat,selectedLocation.lng):(g&&heatCore?heatCore.get(g.grid_id):null);
     const meanHTML=heatEnabled?`<div class="point-heat-mean"><div class="point-heat-heading"><span>${heatResolution==='30'?'30m產品像元':'100m研究網格'}平均地表溫度</span>${AtlasInfoTip('地表溫度說明','地表溫度，非氣溫；研究觀測平均。')}</div><strong>${!heatMean||heatMean.mean_c===null?'資料不足':n(heatMean.mean_c)+'°C'}</strong></div>`:'';
+    const nv=ndviEnabled?ndviValue(selectedLocation.lat,selectedLocation.lng):null;
+    const ndviHTML=ndviEnabled?`<div class="point-ndvi"><div class="point-heat-heading"><span>NDVI · 2025年7–9月 · ${ndviResolution}m</span>${AtlasInfoTip('選點NDVI說明','沿用研究格值，非即時植被或樹冠面積。30m有效植被觀測面積不足70%顯示資料不足；未以附近格補值。')}</div><strong>${n(nv,3)}</strong></div>`:'';
     const road=p?.conditions?`<div class="basic-road"><strong>${esc(p.road_kind)} · 圖資參考路寬 ${n(p.conditions.width_min_m,1)}–${n(p.conditions.width_max_m,1)}m</strong><p>${esc(p.conditions.direction_label)}<br>${esc(p.conditions.sidewalk_status)}</p><p class="context-note">歷史圖資初評；不代表完整路段現況。</p></div>`:'';
     const parkCard=park=>`<article class="nearby-park"><div><strong>${esc(park.name)}</strong><span>約${n(park.distance_m,0)}m</span></div><p>${esc(park.location||'位置說明資料不足')}</p><button type="button" data-focus-park="${esc(park.id)}">定位並查看</button></article>`;
-    $('pointContext').innerHTML=`${meanHTML}${road}<div class="context-section-heading"><h4>附近公園</h4><label>範圍 <select id="contextRadius" aria-label="附近公園搜尋範圍">${[300,500,1000].map(r=>`<option value="${r}" ${r===contextRadius?'selected':''}>${r}公尺</option>`).join('')}</select></label></div>${c.parks.length?c.parks.slice(0,4).map(parkCard).join('')+(c.parks.length>4?`<details><summary>查看其餘公園（${c.parks.length-4}處）</summary>${c.parks.slice(4).map(parkCard).join('')}</details>`:''):'<p class="context-note">範圍內沒有匹配的名錄點，不代表沒有公園。</p>'}<p class="context-note">名錄點直線距離，非入口或步行距離。</p>`;
+    $('pointContext').innerHTML=`${meanHTML}${ndviHTML}${road}<div class="context-section-heading"><h4>附近公園</h4><label>範圍 <select id="contextRadius" aria-label="附近公園搜尋範圍">${[300,500,1000].map(r=>`<option value="${r}" ${r===contextRadius?'selected':''}>${r}公尺</option>`).join('')}</select></label></div>${c.parks.length?c.parks.slice(0,4).map(parkCard).join('')+(c.parks.length>4?`<details><summary>查看其餘公園（${c.parks.length-4}處）</summary>${c.parks.slice(4).map(parkCard).join('')}</details>`:''):'<p class="context-note">範圍內沒有匹配的名錄點，不代表沒有公園。</p>'}<p class="context-note">名錄點直線距離，非入口或步行距離。</p>`;
     const records=h?h.records.map(r=>`<tr><td>${esc(r.date)}</td><td>${n(r.lst_c)}</td><td>${r.hot===null?'缺測':r.hot?'高熱':'未達q80'}</td></tr>`).join(''):'';
     const heat=h?`<h4>歷史參考 · 100m網格 #${g.grid_id}</h4><p>${esc(h.scope_label)}；有效${h.valid_count}/${h.total_dates}日，${h.hot_count}日達同日都市q80。</p><div class="history-table-wrap"><table><thead><tr><th>日期</th><th>地表°C</th><th>狀態</th></tr></thead><tbody>${records}</tbody></table></div><p>${esc(h.note)}可用觀測最高不是歷年極端最高。</p>`:'<p>此處沒有已封裝的歷史網格資料，不外推附近格的溫度。</p>';
     const fine=q?fineGridHTML(AtlasModels.pixel(q)):'<p>沒有對應30m研究像元。</p>';
@@ -645,6 +666,7 @@
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>平均地表溫度圖層</h3><p>以2025–2026年七個研究觀測日的有效Landsat日間地表溫度，逐100m網格取算術平均，各日等權。缺值排除，全部缺測顯示灰色；各格有效日數可能不同。不是年均、完整夏季均溫或氣溫，也不納入增綠排序。</p><p>觀測日：${LOCAL.research_dates.map(esc).join('、')}。逐日封裝值精度0.01°C，選點平均顯示0.1°C；來源 observed_heat_arrays.npz，沿用本頁研究網格及市界裁切範圍。</p>`);
   $('sourceContent').insertAdjacentHTML('afterbegin',`<h3>30公尺產品平均熱度</h3><p>由同七景Landsat Collection 2 Level-2 ST_B10的原始30m交付像元重新計算，沒有把100m結果切小。以場景metadata換算°C；沿用原研究的逐日100m有效範圍，於30m像元中心套用，並逐像元排除雲、陰影、雪、飽和、距雲不足1km、缺少有效熱品質及不合格反射率／光譜指標。有效日等權平均，全缺為灰色，市界外透明。有效日數可能不同，兩種尺度的空間彙整與邊界支持不同，不把差值當作實際增暖。</p><p>Landsat 8／9熱紅外原生解析度為100m，30m為交付產品像元大小，不代表獨立30m測溫。地圖影像只以最近鄰投影到Web Mercator，未平滑；選點讀取原UTM30m像元。100m研究排序與528格、79組候選維持原值。</p><p>來源：${window.HEAT30_META?.dates.join('、')||'資料不足'}；<a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands" target="_blank" rel="noopener noreferrer">USGS品質旗標</a>。</p>`);
   $('sourceContent').insertAdjacentHTML('afterbegin', '<h3>公園外框</h3><p>新增493個已核對名錄的公園圖斑，兩版共用並可獨立開關；圖斑數不等於公園座數。座標完整沿用2026-10-28整理成果，原始邊界年份未確認；未加入待核對圖斑或354／154研究綠地單元。原606個公園名錄點保留，沒有以點位或緩衝圈補畫缺少的邊界。</p><p><a href="公園外框來源.json" target="_blank">公園外框來源與限制</a></p>');
+  $('sourceContent').insertAdjacentHTML('afterbegin','<h3>NDVI植被圖層</h3><p>2025年7–9月Sentinel-2合成資料，原生10公尺。30m與100m沿用各版模型格值及缺值，與地表熱擇一顯示；不重新計算分數。</p><p><a href="NDVI圖層來源.json" target="_blank">NDVI完整來源</a> · <a href="assets/ndvi30.png" download>30m圖片</a> · <a href="assets/ndvi100.png" download>100m圖片</a></p>');
   $('sourceButton').addEventListener('click', () => $('sourceDialog').showModal());
   $('closeSource').addEventListener('click', () => $('sourceDialog').close());
   $('sourceDialog').addEventListener('click', event => { if (event.target === $('sourceDialog')) { const r = $('sourceDialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('sourceDialog').close(); } });
@@ -685,6 +707,7 @@
   renderResults();
   if(new URLSearchParams(window.location.search).get('heat')==='30'&&heat30Core){heatResolution='30';heatEnabled=true;$('heatResolution').value='30';$('layerHeat').checked=true;renderSurfaceHeat();}
   if(new URLSearchParams(location.search).get('model')==='30')switchModel('30');
+  if(['30','100'].includes(new URLSearchParams(location.search).get('ndvi'))){ndviResolution=new URLSearchParams(location.search).get('ndvi');$('ndviResolution').value=ndviResolution;ndviEnabled=true;$('layerNDVI').checked=true;heatEnabled=false;$('layerHeat').checked=false;renderSurfaceHeat();renderNDVI();}
   $('loadingNotice').hidden=true;
   // Read-only diagnostics used by the accompanying acceptance checks.
   window.TaipeiMapDiagnostics = () => ({ model:state.model,type: state.type, count: state.filtered.length, selected: state.selected, leaflet: L.version, bounds: map.getBounds().toBBoxString(), zoom: map.getZoom(), backgroundRoadCount: roadLayer.getLayers().length, villageBoundariesVisible: map.hasLayer(villageLayer), dataVersion: M.version });
